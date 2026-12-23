@@ -1,0 +1,6 @@
+{
+  "name": "Sales Hub — Social Media Club & Debt Expert",
+  "description": "ระบบบันทึกยอดขายพนักงานชุดเดียว รองรับ Social Media Club, Debt Expert, Refer 50:50, การ์ดสมาชิก 16:9 และศูนย์จัดการหลังบ้านพร้อมส่งออกข้อมูลและเตรียมพร้อมสำหรับ Supabase",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

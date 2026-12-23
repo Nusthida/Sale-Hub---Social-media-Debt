@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debt Expert - ระบบผู้ดูแลระบบ (หลังบ้าน Admin)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- 📍 จุดที่ 1: แทรก Supabase JS Library -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        ttbBlue: '#002D63',
+                        ttbOrange: '#F68B1F',
+                        ttbLightBlue: '#0056B3',
+                        ttbBg: '#F4F6F9'
+                    },
+                    fontFamily: {
+                        prompt: ['Prompt', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Prompt', sans-serif; background-color: #F1F5F9; }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+    </style>
+</head>
+<body class="text-gray-800 antialiased min-h-screen flex flex-col items-center p-3 md:p-6">
+
+    <!-- ADMIN CONTAINER -->
+    <div class="w-full max-w-7xl bg-white min-h-[88vh] rounded-2xl shadow-xl overflow-hidden border border-gray-200 flex flex-col">
+
+        <!-- Admin Header Banner -->
+        <div class="bg-gradient-to-r from-slate-900 via-ttbBlue to-slate-900 text-white p-5 flex flex-wrap justify-between items-center shadow-md border-b border-slate-700">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-ttbOrange text-white font-bold flex items-center justify-center text-xl shadow">
+                    <i class="fa-solid fa-user-shield"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg leading-tight">Debt Expert Admin Center</h1>
+                    <p class="text-xs text-blue-200">ระบบหลังบ้านจัดการข้อมูลพนักงาน, Dashboard กราฟสรุปผลงาน และรายงานยอดขาย</p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-2 text-xs mt-2 sm:mt-0">
+                <span class="inline-block bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-3 py-1 rounded-full font-medium">
+                    <i class="fa-solid fa-database mr-1"></i> Supabase Live Connected
+                </span>
+            </div>
+        </div>
+
+        <!-- MAIN SEPARATE NAVIGATION MENUS -->
+        <div class="bg-slate-100 border-b border-gray-200 px-6 flex space-x-2 text-xs font-bold pt-2 overflow-x-auto hide-scrollbar">
+            <button onclick="switchAdminMenu('employees')" id="menu-btn-employees" class="py-3 px-5 text-ttbBlue border-b-2 border-ttbBlue flex items-center space-x-2 bg-white rounded-t-xl shadow-sm whitespace-nowrap">
+                <i class="fa-solid fa-users-gear text-sm"></i><span>1. ข้อมูลจัดการพนักงาน</span>
+            </button>
+            <button onclick="switchAdminMenu('dashboard')" id="menu-btn-dashboard" class="py-3 px-5 text-gray-500 hover:text-ttbBlue flex items-center space-x-2 whitespace-nowrap">
+                <i class="fa-solid fa-chart-line text-sm"></i><span>2. Executive Analytics Dashboard</span>
+            </button>
+            <button onclick="switchAdminMenu('sales')" id="menu-btn-sales" class="py-3 px-5 text-gray-500 hover:text-ttbBlue flex items-center space-x-2 whitespace-nowrap">
+                <i class="fa-solid fa-table-list text-sm"></i><span>3. ข้อมูลยอดขายพนักงาน</span>
+            </button>
+        </div>
+
+        <!-- ADMIN CONTENT BODY -->
+        <div class="p-6 bg-slate-50 flex-1 overflow-y-auto" id="admin-body">
+
+            <!-- ========================================================================= -->
+            <!-- MENU 1: EMPLOYEE MANAGEMENT -->
+            <!-- ========================================================================= -->
+            <div id="admin-menu-employees" class="space-y-5">
+                
+                <div class="flex flex-wrap justify-between items-center bg-white p-4 rounded-xl border border-gray-200 shadow-sm gap-3">
+                    <div class="flex space-x-2">
+                        <button onclick="switchEmpSubTab('approvals')" id="subbtn-approvals" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-ttbBlue text-white shadow-sm">
+                            <i class="fa-solid fa-user-check mr-1"></i> อนุมัติพนักงานใหม่ (<span id="count-pending">0</span>)
+                        </button>
+                        <button onclick="switchEmpSubTab('resets')" id="subbtn-resets" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-gray-100 text-gray-700 hover:bg-gray-200">
+                            <i class="fa-solid fa-key mr-1"></i> คำขอ Reset PIN (<span id="count-resets">0</span>)
+                        </button>
+                        <button onclick="switchEmpSubTab('master')" id="subbtn-master" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-gray-100 text-gray-700 hover:bg-gray-200">
+                            <i class="fa-solid fa-list-check mr-1"></i> จัดการรายชื่อ Emp ID (Master DB)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- SUB TAB 1: USER APPROVALS -->
+                <div id="emptab-approvals" class="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm">
+                    <div class="p-4 border-b bg-slate-50 flex justify-between items-center">
+                        <h3 class="font-bold text-xs text-gray-800">พนักงานที่ลงทะเบียนรอการอนุมัติ (Status: Pending)</h3>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs text-gray-600">
+                            <thead class="bg-slate-100 text-gray-700 font-bold border-b">
+                                <tr>
+                                    <th class="p-3">รหัสพนักงาน</th>
+                                    <th class="p-3">ชื่อ-นามสกุล</th>
+                                    <th class="p-3">ตำแหน่ง</th>
+                                    <th class="p-3">สาขา</th>
+                                    <th class="p-3">เขต</th>
+                                    <th class="p-3">ภาค</th>
+                                    <th class="p-3">สถานะ</th>
+                                    <th class="p-3 text-center">การอนุมัติ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="table-approvals-body" class="divide-y divide-gray-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- SUB TAB 2: RESET PIN MANAGEMENT -->
+                <div id="emptab-resets" class="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm hidden">
+                    <div class="p-4 border-b bg-slate-50">
+                        <h3 class="font-bold text-xs text-gray-800">คำขอลืมรหัสผ่าน / Reset PIN (Gen One-Time PIN)</h3>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs text-gray-600">
+                            <thead class="bg-slate-100 text-gray-700 font-bold border-b">
+                                <tr>
+                                    <th class="p-3">รหัสพนักงาน</th>
+                                    <th class="p-3">ชื่อ-นามสกุล</th>
+                                    <th class="p-3">ตำแหน่ง</th>
+                                    <th class="p-3">สาขา</th>
+                                    <th class="p-3">อีเมลบริษัท</th>
+                                    <th class="p-3">One-Time PIN</th>
+                                    <th class="p-3 text-center">ดำเนินการ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="table-resets-body" class="divide-y divide-gray-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- SUB TAB 3: MASTER EMP ID LIST -->
+                <div id="emptab-master" class="bg-white rounded-xl border border-gray-200 p-5 shadow-sm space-y-4 hidden">
+                    <div class="flex flex-wrap justify-between items-center border-b pb-3 gap-2">
+                        <div>
+                            <h3 class="font-bold text-xs text-gray-800">ตารางรายชื่อพนักงานที่มีสิทธิ์ลงทะเบียน (Master Allowed Employee Database)</h3>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <label for="input-import-master" class="px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-ttbBlue border border-blue-200 rounded-lg text-xs font-bold cursor-pointer">
+                                <i class="fa-solid fa-file-import mr-1"></i> Import CSV
+                            </label>
+                            <input type="file" id="input-import-master" accept=".csv" class="hidden" onchange="importMasterEmployeesCSV(event)">
+                            <button onclick="exportMasterEmployeesCSV()" class="px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-lg text-xs font-bold">
+                                <i class="fa-solid fa-file-export mr-1"></i> Export CSV
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 p-3 rounded-xl border border-gray-200 space-y-2 text-xs">
+                        <span class="font-bold text-gray-700 block"><i class="fa-solid fa-user-plus mr-1"></i> เพิ่มรายชื่อพนักงานใหม่เข้า Master DB:</span>
+                        <div class="grid grid-cols-2 sm:grid-cols-6 gap-2">
+                            <input type="text" id="add-m-id" placeholder="รหัสพนักงาน *" class="px-2.5 py-1.5 border rounded-lg outline-none focus:border-ttbBlue">
+                            <input type="text" id="add-m-pos" placeholder="ตำแหน่ง" class="px-2.5 py-1.5 border rounded-lg outline-none focus:border-ttbBlue">
+                            <input type="text" id="add-m-branch" placeholder="สาขา" class="px-2.5 py-1.5 border rounded-lg outline-none focus:border-ttbBlue">
+                            <input type="text" id="add-m-zone" placeholder="เขต" class="px-2.5 py-1.5 border rounded-lg outline-none focus:border-ttbBlue">
+                            <input type="text" id="add-m-region" placeholder="ภาค" class="px-2.5 py-1.5 border rounded-lg outline-none focus:border-ttbBlue">
+                            <button onclick="addSingleMasterEmp()" class="bg-ttbBlue hover:bg-ttbLightBlue text-white font-bold rounded-lg px-3 py-1.5">+ เพิ่มรหัส</button>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs text-gray-600">
+                            <thead class="bg-slate-100 text-gray-700 font-bold border-b">
+                                <tr>
+                                    <th class="p-2.5">รหัสพนักงาน</th>
+                                    <th class="p-2.5">ตำแหน่ง</th>
+                                    <th class="p-2.5">สาขา</th>
+                                    <th class="p-2.5">เขต</th>
+                                    <th class="p-2.5">ภาค</th>
+                                    <th class="p-2.5 text-center">จัดการ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="table-master-emp-body" class="divide-y divide-gray-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ========================================================================= -->
+            <!-- MENU 2: EXECUTIVE DASHBOARD OVERVIEW WITH CHART.JS -->
+            <!-- ========================================================================= -->
+            <div id="admin-menu-dashboard" class="space-y-5 hidden">
+                
+                <!-- FILTER CONTROL PANEL -->
+                <div class="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm space-y-4">
+                    <div class="flex justify-between items-center border-b pb-2">
+                        <h3 class="font-bold text-xs text-ttbBlue flex items-center"><i class="fa-solid fa-filter text-ttbOrange mr-2"></i> ตัวกรองข้อมูล Dashboard (Multi-Dimension Filter)</h3>
+                        <button onclick="resetDashboardFilters()" class="text-xs text-rose-600 hover:underline font-semibold"><i class="fa-solid fa-rotate-left mr-1"></i> รีเซ็ตตัวกรอง</button>
+                    </div>
+
+                    <!-- Dropdowns -->
+                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs">
+                        <div>
+                            <label class="block font-semibold text-gray-700 mb-1">ตำแหน่ง</label>
+                            <select id="filter-dash-pos" onchange="renderAdminDashboard()" class="w-full px-2.5 py-2 border rounded-xl outline-none focus:border-ttbBlue bg-white font-medium">
+                                <option value="ALL">-- ทุกตำแหน่ง --</option>
+                                <option value="BM">BM</option><option value="ABM">ABM</option><option value="CFSA">CFSA</option><option value="CLSA">CLSA</option><option value="CIFA">CIFA</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block font-semibold text-gray-700 mb-1">เขต</label>
+                            <input type="text" id="filter-dash-zone" onkeyup="renderAdminDashboard()" placeholder="พิมพ์ชื่อเขต..." class="w-full px-2.5 py-2 border rounded-xl outline-none focus:border-ttbBlue font-medium">
+                        </div>
+                        <div>
+                            <label class="block font-semibold text-gray-700 mb-1">ภาค</label>
+                            <input type="text" id="filter-dash-region" onkeyup="renderAdminDashboard()" placeholder="พิมพ์ชื่อภาค..." class="w-full px-2.5 py-2 border rounded-xl outline-none focus:border-ttbBlue font-medium">
+                        </div>
+                        <div>
+                            <label class="block font-semibold text-gray-700 mb-1">สาขา</label>
+                            <input type="text" id="filter-dash-branch" onkeyup="renderAdminDashboard()" placeholder="พิมพ์ชื่อสาขา..." class="w-full px-2.5 py-2 border rounded-xl outline-none focus:border-ttbBlue font-medium">
+                        </div>
+                        <div>
+                            <label class="block font-semibold text-gray-700 mb-1">ผลิตภัณฑ์</label>
+                            <select id="filter-dash-product" onchange="renderAdminDashboard()" class="w-full px-2.5 py-2 border rounded-xl outline-none focus:border-ttbBlue bg-white font-medium">
+                                <option value="ALL">-- ทุกผลิตภัณฑ์ --</option>
+                                <option value="CYC">CYC (รถแลกเงิน)</option><option value="CYH">CYH (บ้านแลกเงิน)</option><option value="C2G">C2G (Cash2Go)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Multiple Month Checkboxes -->
+                    <div class="pt-2 border-t">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="block text-xs font-bold text-gray-800">เลือกเดือน:</span>
+                            <div class="space-x-2 text-[11px]"><button onclick="toggleAllMonths(true)" class="text-ttbBlue font-semibold hover:underline">เลือกทั้งหมด</button><span class="text-gray-300">|</span><button onclick="toggleAllMonths(false)" class="text-gray-500 font-semibold hover:underline">ล้างตัวเลือก</button></div>
+                        </div>
+                        <div class="grid grid-cols-3 sm:grid-cols-6 md:grid-cols-12 gap-2 text-xs">
+                            <label class="cursor-pointer flex items-center space-x-1.5 bg-slate-50 p-2 rounded-xl border hover:bg-slate-100"><input type="checkbox" value="1" class="month-checkbox rounded text-ttbBlue focus:ring-ttbBlue" checked onchange="renderAdminDashboard()"><span>ม.ค.</span></label>
+                            <label class="cursor-pointer flex items-center space-x-1.5 bg-slate-50 p-2 rounded-xl border hover:bg-slate-100"><input type="checkbox" value="2" class="month-checkbox rounded text-ttbBlue focus:ring-ttbBlue" checked onchange="renderAdminDashboard()"><span>ก.พ.</span></label>
+                            <label class="cursor-pointer flex items-center space-x-1.5 bg-slate-50 p-2 rounded-xl border hover:bg-slate-100"><input type="checkbox" value="3" class="month-checkbox rounded text-ttbBlue focus:ring-ttbBlue" checked onchange="renderAdminDashboard()"><span>มี.ค.</span></label>
+                            <label class="cursor-pointer flex items-center space-x-1.5 bg-slate-50 p-2 rounded-xl border hover:bg-slate-100"><input type="checkbox" value="4" class="month-checkbox rounded text-ttbBlue focus:ring-ttbBlue" checked onchange="renderAdminDashboard()"><span>เม.ย.</span></label>
+                            <label class="cursor-pointer flex items-center space-x-1.5 bg-slate-50 p-2 rounded-xl border hover:bg-slate-100"><input type="checkbox" value="5" class="month-checkbox rounded text-ttbBlue focus:ring-ttbBlue" checked onchange="renderAdminDashboard()"><span>พ.ค.</span></label>
+                            <label class="cursor-pointer flex items-center space-x-1.5 bg-slate-50 p-2 rounded-xl border hover:bg-slate-100"><input type="checkbox" value="6" class="month-checkbox rounded text-ttbBlue focus:ring-ttbBlue" checked onchange="renderAdminDashboard()"><span>มิ.ย.</span></label>
+                            <label class="cursor-pointer flex items-center space-x-1.5 bg-slate-50 p-2 rounded-xl border hover:bg-slate-100"><input type="checkbox" value="7" class="month-checkbox rounded text-ttbBlue focus:ring-ttbBlue" checked onchange="renderAdminDashboard()"><span>ก.ค.</span></label>
+                            <label class="cursor-pointer flex items-center space-x-1.5 bg-slate-50 p-2 rounded-xl border hover:bg-slate-100"><input type="checkbox" value="8" class="month-checkbox rounded text-ttbBlue focus:ring-ttbBlue" checked onchange="renderAdminDashboard()"><span>ส.ค.</span></label>
+                            <label class="cursor-pointer flex items-center space-x-1.5 bg-slate-50 p-2 rounded-xl border hover:bg-slate-100"><input type="checkbox" value="9" class="month-checkbox rounded text-ttbBlue focus:ring-ttbBlue" checked onchange="renderAdminDashboard()"><span>ก.ย.</span></label>
+                            <label class="cursor-pointer flex items-center space-x-1.5 bg-slate-50 p-2 rounded-xl border hover:bg-slate-100"><input type="checkbox" value="10" class="month-checkbox rounded text-ttbBlue focus:ring-ttbBlue" checked onchange="renderAdminDashboard()"><span>ต.ค.</span></label>
+                            <label class="cursor-pointer flex items-center space-x-1.5 bg-slate-50 p-2 rounded-xl border hover:bg-slate-100"><input type="checkbox" value="11" class="month-checkbox rounded text-ttbBlue focus:ring-ttbBlue" checked onchange="renderAdminDashboard()"><span>พ.ย.</span></label>
+                            <label class="cursor-pointer flex items-center space-x-1.5 bg-slate-50 p-2 rounded-xl border hover:bg-slate-100"><input type="checkbox" value="12" class="month-checkbox rounded text-ttbBlue focus:ring-ttbBlue" checked onchange="renderAdminDashboard()"><span>ธ.ค.</span></label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FILTERED SUMMARY METRICS CARDS -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
+                    <div class="bg-white p-4 rounded-2xl border border-gray-200 shadow-sm relative overflow-hidden">
+                        <span class="text-gray-400 block mb-1">ยอดขายรวมตามตัวกรอง (บาท)</span>
+                        <span id="adash-total-amount" class="text-xl font-bold text-ttbBlue">0 ฿</span>
+                        <span class="text-[10px] text-gray-400 block mt-1" id="adash-count-text">0 รายการบันทึก</span>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl border border-gray-200 shadow-sm relative overflow-hidden">
+                        <span class="text-gray-400 block mb-1">จำนวนเคสรวมทั้งหมด</span>
+                        <span id="adash-total-cases" class="text-xl font-bold text-ttbOrange">0 เคส</span>
+                        <span class="text-[10px] text-gray-400 block mt-1">คัน / บ้าน / เคส</span>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-200">
+                        <span class="text-gray-400 block mb-1">การใช้ Agent รวม</span>
+                        <span id="adash-total-agents" class="text-xl font-bold text-emerald-600">0 ครั้ง</span>
+                        <span class="text-[10px] text-gray-400 block mt-1">ยอดรวมของพนักงาน</span>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-200">
+                        <span class="text-gray-400 block mb-1">จำนวนพนักงานที่มีผลงาน</span>
+                        <span id="adash-active-users-count" class="text-xl font-bold text-purple-600">0 คน</span>
+                        <span class="text-[10px] text-gray-400 block mt-1">จากตัวกรองที่เลือก</span>
+                    </div>
+                </div>
+
+                <!-- 2 ADMIN GRAPH CHARTS -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-200 space-y-2">
+                        <h4 class="font-bold text-xs text-gray-800 flex items-center justify-between">
+                            <span><i class="fa-solid fa-chart-column text-ttbBlue mr-2"></i> กราฟแท่งแสดงเทรนด์ยอดขายรายเดือน (บาท)</span>
+                        </h4>
+                        <div class="relative w-full h-60"><canvas id="chart-admin-monthly-bar"></canvas></div>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-200 space-y-2">
+                        <h4 class="font-bold text-xs text-gray-800 flex items-center justify-between">
+                            <span><i class="fa-solid fa-chart-pie text-ttbOrange mr-2"></i> กราฟแสดงสัดส่วนยอดขายตามผลิตภัณฑ์</span>
+                        </h4>
+                        <div class="relative w-full h-60 flex items-center justify-center"><canvas id="chart-admin-product-pie"></canvas></div>
+                    </div>
+                </div>
+
+                <!-- FILTERED SALES LIST TABLE -->
+                <div class="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm space-y-2 p-4">
+                    <h4 class="font-bold text-xs text-gray-800 flex items-center justify-between">
+                        <span><i class="fa-solid fa-list-check text-ttbBlue mr-2"></i> รายการยอดขายตามตัวกรองที่เลือก</span>
+                    </h4>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs text-gray-600">
+                            <thead class="bg-slate-100 text-gray-700 font-bold border-b">
+                                <tr>
+                                    <th class="p-3">วันที่ Drawdown</th>
+                                    <th class="p-3">รหัส พนง.</th>
+                                    <th class="p-3">ชื่อ-นามสกุล</th>
+                                    <th class="p-3">ตำแหน่ง/สาขา</th>
+                                    <th class="p-3">เขต/ภาค</th>
+                                    <th class="p-3">ผลิตภัณฑ์</th>
+                                    <th class="p-3 text-center">จำนวนเคส</th>
+                                    <th class="p-3 text-right">ยอดขาย (บาท)</th>
+                                    <th class="p-3 text-center">เดือน</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adash-table-body" class="divide-y divide-gray-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ========================================================================= -->
+            <!-- MENU 3: SALES MANAGEMENT LOGS -->
+            <!-- ========================================================================= -->
+            <div id="admin-menu-sales" class="space-y-5 hidden">
+                
+                <div class="bg-white p-4 rounded-xl border border-gray-200 shadow-sm flex flex-wrap justify-between items-center gap-3">
+                    <div>
+                        <h3 class="font-bold text-sm text-gray-800">ฐานข้อมูลยอดขายการรวบหนี้พนักงานทั้งหมด</h3>
+                        <p class="text-xs text-gray-500">รายงานข้อมูลยอดขายทั้งหมด ไม่ผ่านตัวกรองใดๆ</p>
+                    </div>
+                    <button onclick="exportSalesCSV()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow flex items-center space-x-1.5">
+                        <i class="fa-solid fa-file-excel"></i>
+                        <span>Export CSV/Excel</span>
+                    </button>
+                </div>
+
+                <div class="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs text-gray-600">
+                            <thead class="bg-slate-100 text-gray-700 font-bold border-b">
+                                <tr>
+                                    <th class="p-3">วันที่ Drawdown</th>
+                                    <th class="p-3">รหัส พนง.</th>
+                                    <th class="p-3">ชื่อ-นามสกุล</th>
+                                    <th class="p-3">ตำแหน่ง</th>
+                                    <th class="p-3">สาขา</th>
+                                    <th class="p-3">ผลิตภัณฑ์</th>
+                                    <th class="p-3 text-center">จำนวนเคส</th>
+                                    <th class="p-3 text-right">ยอดขาย (บาท)</th>
+                                    <th class="p-3 text-center">เดือน</th>
+                                    <th class="p-3 text-center">Agent</th>
+                                    <th class="p-3">รายละเอียดเพิ่มเติม</th>
+                                </tr>
+                            </thead>
+                            <tbody id="table-sales-body" class="divide-y divide-gray-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast" class="fixed top-5 left-1/2 transform -translate-x-1/2 bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-2xl z-[9999] text-xs flex items-center space-x-3 transition-all duration-300 opacity-0 pointer-events-none -translate-y-10 border border-slate-700">
+        <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400 text-lg"></i>
+        <span id="toast-message" class="font-medium">แจ้งเตือน</span>
+    </div>
+
+    <!-- 📍 จุดที่ 2: โค้ดเชื่อมต่อ SUPABASE สำหรับแอดมิน -->
+    <script>
+// ใส่ API Key และ URL จาก Supabase ของคุณที่นี่
+const SUPABASE_URL = 'https://hnbnponofrcnratnbmnh.supabase.co/rest/v1/';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhuYm5wb25vZnJjbnJhdG5ibW5oIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY4ODg1MDgsImV4cCI6MjEwMjQ2NDUwOH0.8b4ip6jdTxVNXpJQYuSfHHpPkKsxKoxRzOmPXLeYZZg';
+const supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+let toastTimeout;
+let adminMonthlyBarChart = null;
+let adminProductPieChart = null;
+
+// เก็บข้อมูลไว้ในตัวแปรกลาง เพื่อลดการโหลดหลายรอบ
+let globalUsers = [];
+let globalSales = [];
+let globalMaster = [];
+
+window.addEventListener('DOMContentLoaded', () => {
+    populateFilterOptions();
+    fetchInitialData();
+});
+
+// ฟังก์ชันดึงข้อมูลทั้งหมดจาก Supabase แค่รอบเดียว
+async function fetchInitialData() {
+    try {
+        // 1. ดึง Users
+        const { data: usersData, error: errU } = await supabase.from('users').select('*');
+        if (!errU) globalUsers = usersData || [];
+
+        // 2. ดึง Master Employees
+        const { data: masterData, error: errM } = await supabase.from('master_employees').select('*');
+        if (!errM) globalMaster = masterData || [];
+
+        // 3. ดึง Sales Logs (ใช้แบบปกติ ไม่ต้อง join .users() ป้องกัน error)
+        const { data: salesData, error: errS } = await supabase.from('sales_logs').select('*');
+        if (!errS) globalSales = salesData || [];
+
+        console.log("Data loaded successfully!");
+        renderAdminViews();
+        renderAdminDashboard();
+
+    } catch (err) {
+        console.error("Error loading data:", err);
+        showToast("มีปัญหาในการเชื่อมต่อฐานข้อมูล", "error");
+    }
+}
+
+function populateFilterOptions() {
+    // (คงฟังก์ชันเดิมไว้)
+    const positions = ["BM", "ABM", "CFSA", "CLSA", "CIFA", "CLSM", "สำนักงานใหญ่"];
+    const branches = ["สาขาซีคอน", "สาขาพารากอน", "สาขาแจ้งวัฒนะ", "สาขาเซ็นทรัลลาดพร้าว", "สาขารังสิต"];
+    
+    document.getElementById('filter-dash-pos').innerHTML = `<option value="ALL">-- ทุกตำแหน่ง --</option>` + positions.map(p => `<option value="${p}">${p}</option>`).join('');
+    document.getElementById('filter-dash-branch').innerHTML = `<option value="ALL">-- ทุกสาขา --</option>` + branches.map(b => `<option value="${b}">${b}</option>`).join('');
+}
+
+function switchAdminMenu(menuName) {
+    ['employees', 'dashboard', 'sales'].forEach(m => {
+        document.getElementById(`admin-menu-${m}`).classList.add('hidden');
+        document.getElementById(`menu-btn-${m}`).className = "py-3 px-5 text-gray-500 hover:text-ttbBlue flex items-center space-x-2 whitespace-nowrap";
+    });
+
+    document.getElementById(`admin-menu-${menuName}`).classList.remove('hidden');
+    document.getElementById(`menu-btn-${menuName}`).className = "py-3 px-5 text-ttbBlue border-b-2 border-ttbBlue flex items-center space-x-2 bg-white rounded-t-xl shadow-sm font-bold whitespace-nowrap";
+    
+    if (menuName === 'dashboard') renderAdminDashboard();
+    else renderAdminViews();
+}
+
+function switchEmpSubTab(tabName) {
+    ['approvals', 'resets', 'master'].forEach(t => {
+        document.getElementById(`emptab-${t}`).classList.add('hidden');
+        document.getElementById(`subbtn-${t}`).className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-gray-100 text-gray-700 hover:bg-gray-200";
+    });
+
+    document.getElementById(`emptab-${tabName}`).classList.remove('hidden');
+    document.getElementById(`subbtn-${tabName}`).className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-ttbBlue text-white shadow-sm";
+}
+
+function toggleAllMonths(checked) {
+    document.querySelectorAll('.month-checkbox').forEach(cb => cb.checked = checked);
+    renderAdminDashboard();
+}
+
+function resetDashboardFilters() {
+    document.getElementById('filter-dash-pos').value = 'ALL';
+    document.getElementById('filter-dash-zone').value = '';
+    document.getElementById('filter-dash-region').value = '';
+    document.getElementById('filter-dash-branch').value = 'ALL';
+    document.getElementById('filter-dash-product').value = 'ALL';
+    toggleAllMonths(true);
+}
+
+// 📊 สร้าง Dashboard สรุป
+function renderAdminDashboard() {
+    try {
+        const selPos = document.getElementById('filter-dash-pos').value;
+        const selZone = document.getElementById('filter-dash-zone').value.trim();
+        const selRegion = document.getElementById('filter-dash-region').value.trim();
+        const selProduct = document.getElementById('filter-dash-product').value;
+        const selectedMonths = Array.from(document.querySelectorAll('.month-checkbox:checked')).map(cb => cb.value);
+
+        // นำข้อมูล Sales มาเชื่อมกับ Users ด้วย Javascript แทน
+        const enrichedLogs = globalSales.map(s => {
+            const user = globalUsers.find(u => u.emp_id === s.emp_id) || {};
+            return { ...s, user_info: user };
+        });
+
+        const filteredLogs = enrichedLogs.filter(log => {
+            const u = log.user_info;
+            if (selPos !== 'ALL' && u.position !== selPos) return false;
+            if (selZone && (!u.zone || !u.zone.includes(selZone))) return false;
+            if (selRegion && (!u.region || !u.region.includes(selRegion))) return false;
+            if (selProduct !== 'ALL' && log.product_type !== selProduct) return false;
+            if (selectedMonths.length > 0 && !selectedMonths.includes(log.target_month.toString())) return false;
+            return true;
+        });
+
+        let totalAmount = 0, totalCases = 0, totalAgents = 0;
+        let cycSum = 0, cyhSum = 0, c2gSum = 0;
+        const activeUserIds = new Set();
+        const monthlyAmountArray = Array(12).fill(0);
+
+        filteredLogs.forEach(s => {
+            totalAmount += s.amount || 0;
+            totalCases += (s.cases_count || 1);
+            totalAgents += s.agent_count || 0;
+            activeUserIds.add(s.emp_id);
+
+            if (s.product_type === 'CYC') cycSum += s.amount;
+            if (s.product_type === 'CYH') cyhSum += s.amount;
+            if (s.product_type === 'C2G') c2gSum += s.amount;
+
+            const mIdx = parseInt(s.target_month) - 1;
+            if (mIdx >= 0 && mIdx < 12) monthlyAmountArray[mIdx] += s.amount;
+        });
+
+        document.getElementById('adash-total-amount').innerText = `${totalAmount.toLocaleString()} ฿`;
+        document.getElementById('adash-total-cases').innerText = `${totalCases} เคส`;
+        document.getElementById('adash-total-agents').innerText = `${totalAgents} ครั้ง`;
+        document.getElementById('adash-active-users-count').innerText = `${activeUserIds.size} คน`;
+
+        const ctxBar = document.getElementById('chart-admin-monthly-bar');
+        if(ctxBar) {
+            if (adminMonthlyBarChart) adminMonthlyBarChart.destroy();
+            adminMonthlyBarChart = new Chart(ctxBar.getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'],
+                    datasets: [{ label: 'ยอดขายรวม (บาท)', data: monthlyAmountArray, backgroundColor: '#002D63', borderRadius: 6 }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+            });
+        }
+
+        const ctxPie = document.getElementById('chart-admin-product-pie');
+        if(ctxPie) {
+            if (adminProductPieChart) adminProductPieChart.destroy();
+            adminProductPieChart = new Chart(ctxPie.getContext('2d'), {
+                type: 'pie',
+                data: {
+                    labels: ['CYC', 'CYH', 'C2G'],
+                    datasets: [{ data: [cycSum, cyhSum, c2gSum], backgroundColor: ['#002D63', '#F68B1F', '#10B981'] }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+        }
+
+        document.getElementById('adash-table-body').innerHTML = filteredLogs.length === 0 ? 
+            `<tr><td colspan="12" class="p-4 text-center text-gray-400">ไม่พบข้อมูลที่ตรงกับตัวกรอง</td></tr>` :
+            filteredLogs.map(s => {
+                const u = s.user_info;
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="p-3 font-mono">${s.drawdown_date}</td>
+                        <td class="p-3 font-bold text-ttbBlue">${s.emp_id}</td>
+                        <td class="p-3">คุณ${u.first_name || ''}</td>
+                        <td class="p-3">${u.position || '-'}</td>
+                        <td class="p-3">${u.zone || '-'}</td>
+                        <td class="p-3 font-bold">${s.product_type}</td>
+                        <td class="p-3 text-right font-bold">${(s.amount||0).toLocaleString()} ฿</td>
+                        <td class="p-3 text-center">เดือน ${s.target_month}</td>
+                    </tr>
+                `;
+            }).join('');
+    } catch(err) {
+        console.error("Dashboard Error:", err);
+    }
+}
+
+// 📊 ดึงข้อมูลเพื่อแสดงตารางในหน้า Admin
+function renderAdminViews() {
+    try {
+        const pendingUsers = globalUsers.filter(u => u.status === 'Pending' || u.status === 'Active');
+        document.getElementById('count-pending').innerText = globalUsers.filter(u => u.status === 'Pending').length;
+        document.getElementById('table-approvals-body').innerHTML = pendingUsers.map(u => `
+            <tr class="hover:bg-slate-50">
+                <td class="p-3 font-bold text-ttbBlue">${u.emp_id}</td>
+                <td class="p-3">คุณ${u.first_name || '-'} ${u.last_name || ''}</td>
+                <td class="p-3">${u.position || '-'}</td>
+                <td class="p-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${u.status === 'Active' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">${u.status}</span></td>
+                <td class="p-3 text-center">${u.status === 'Pending' ? `<button onclick="approveUser('${u.emp_id}')" class="px-3 py-1 bg-emerald-600 text-white rounded text-xs">อนุมัติ</button>` : `<span class="text-emerald-600 font-bold">อนุมัติแล้ว</span>`}</td>
+            </tr>
+        `).join('');
+
+        document.getElementById('table-master-emp-body').innerHTML = globalMaster.map(m => `
+            <tr class="hover:bg-slate-50">
+                <td class="p-2.5 font-bold font-mono text-ttbBlue">${m.emp_id}</td>
+                <td class="p-2.5">${m.position || '-'}</td>
+                <td class="p-2.5">${m.branch || '-'}</td>
+                <td class="p-2.5 text-center"><button onclick="removeMasterEmpID('${m.emp_id}')" class="text-rose-500"><i class="fa-solid fa-trash-can"></i></button></td>
+            </tr>
+        `).join('');
+
+    } catch(err) {
+        console.error("Render View Error:", err);
+    }
+}
+
+async function approveUser(empId) {
+    const { error } = await supabase.from('users').update({ status: 'Active' }).eq('emp_id', empId);
+    if (!error) {
+        showToast(`อนุมัติพนักงาน ${empId} เรียบร้อยแล้ว`, "success");
+        fetchInitialData(); // โหลดใหม่
+    }
+}
+
+async function addSingleMasterEmp() {
+    const empId = document.getElementById('add-m-id').value.trim();
+    if (!empId) return;
+
+    const { error } = await supabase.from('master_employees').insert([{ emp_id: empId }]);
+    if (!error) {
+        showToast(`เพิ่ม Master ID: ${empId} สำเร็จ`, "success");
+        fetchInitialData();
+    }
+}
+
+async function removeMasterEmpID(id) {
+    const { error } = await supabase.from('master_employees').delete().eq('emp_id', id);
+    if (!error) {
+        showToast(`ลบ ${id} ออกจาก Master DB เรียบร้อย`, "info");
+        fetchInitialData();
+    }
+}
+
+function showToast(message, type = 'success') {
+    const toast = document.getElementById('toast');
+    document.getElementById('toast-message').innerText = message;
+    toast.classList.remove('opacity-0', 'pointer-events-none', '-translate-y-10');
+    clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(() => { toast.classList.add('opacity-0', 'pointer-events-none', '-translate-y-10'); }, 3000);
+}
+    </script>
+</body>
+</html>

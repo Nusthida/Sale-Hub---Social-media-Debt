@@ -1,0 +1,2614 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Social Media Club & Debt Expert (v2) - Interactive Demo</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Font: Prompt -->
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        ttbBlue: '#002D63',
+                        ttbBright: '#0056B3',
+                        ttbOrange: '#F68B1F',
+                        ttbBg: '#F8FAFC'
+                    },
+                    fontFamily: {
+                        prompt: ['Prompt', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Prompt', sans-serif;
+            background-color: #F8FAFC;
+            color: #1E293B;
+        }
+        /* Custom scrollbar */
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Toggle Switch Styling */
+        .toggle-checkbox:checked {
+            right: 0;
+            border-color: #0056B3;
+        }
+        .toggle-checkbox:checked + .toggle-label {
+            background-color: #0056B3;
+        }
+        .toggle-orange:checked {
+            right: 0;
+            border-color: #F68B1F;
+        }
+        .toggle-orange:checked + .toggle-label {
+            background-color: #F68B1F;
+        }
+
+        /* =========================================================
+           EXACT 16:9 DIGITAL MEMBER CARD (v1 Template + CSS/SVG)
+           ========================================================= */
+        .member-card-wrapper {
+            container-type: inline-size;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .member-card {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+            overflow: hidden;
+            background:
+                radial-gradient(circle at 12% 18%, rgba(255, 195, 90, 0.95) 0%, rgba(246, 139, 31, 0.85) 26%, transparent 56%),
+                radial-gradient(circle at 15% 88%, rgba(246, 139, 31, 0.9) 0%, transparent 45%),
+                radial-gradient(circle at 72% 10%, rgba(0, 200, 255, 0.92) 0%, rgba(0, 120, 220, 0.65) 38%, transparent 65%),
+                linear-gradient(125deg, #F68B1F 0%, #FFB347 22%, #00B4DB 58%, #002D63 85%, #001B44 100%);
+            background-size: cover;
+            background-position: center;
+        }
+
+        .member-card.has-custom-bg {
+            background-image: var(--custom-card-bg);
+            background-size: cover;
+            background-position: center;
+        }
+
+        /* Subtle star sparkles */
+        .mc-sparkles {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background-image:
+                radial-gradient(2px 2px at 18% 28%, rgba(255,255,255,0.9), transparent),
+                radial-gradient(2px 2px at 42% 14%, rgba(255,255,255,0.85), transparent),
+                radial-gradient(2.5px 2.5px at 66% 24%, rgba(255,255,255,0.9), transparent),
+                radial-gradient(1.5px 1.5px at 84% 48%, rgba(255,255,255,0.8), transparent),
+                radial-gradient(2px 2px at 26% 78%, rgba(255,255,255,0.85), transparent),
+                radial-gradient(2px 2px at 58% 64%, rgba(255,255,255,0.75), transparent),
+                radial-gradient(2px 2px at 92% 84%, rgba(255,255,255,0.85), transparent);
+            z-index: 1;
+        }
+
+        /* Inner Frosted Glass Frame */
+        .mc-glass-frame {
+            position: absolute;
+            inset: 4.5%;
+            border-radius: 3.2cqi;
+            background: linear-gradient(135deg, rgba(255,255,255,0.78) 0%, rgba(226,240,255,0.68) 55%, rgba(205,228,255,0.62) 100%);
+            border: 1.5px solid rgba(255,255,255,0.85);
+            box-shadow: inset 0 1px 8px rgba(255,255,255,0.65);
+            overflow: hidden;
+            z-index: 2;
+        }
+
+        /* Top White Header Strip */
+        .mc-header {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 22.5%;
+            background: rgba(255, 255, 255, 0.96);
+            display: flex;
+            align-items: center;
+            padding: 0 5.5%;
+            gap: 2.2cqi;
+        }
+
+        .mc-accent-bar {
+            position: absolute;
+            top: 22.5%;
+            left: 0;
+            right: 0;
+            height: 2.4%;
+            background: linear-gradient(90deg, #F68B1F 0%, #FFB347 22%, #002D63 52%, #0066FF 100%);
+        }
+
+        /* Exact Positioned Elements (matches v1 tuning) */
+        .mc-profile-img {
+            position: absolute;
+            top: 32%;
+            left: 6.8%;
+            width: 20.5%;
+            height: 46%;
+            object-fit: cover;
+            border-radius: 2.2cqi;
+            background-color: #ffffff;
+            border: 0.6cqi solid #ffffff;
+            box-shadow: 0 4px 12px rgba(0, 45, 99, 0.22);
+            z-index: 4;
+        }
+
+        .mc-certified-badge {
+            position: absolute;
+            top: 66%;
+            left: 8.8%;
+            width: 16.5%;
+            z-index: 5;
+            background: linear-gradient(135deg, #002D63 0%, #0056B3 100%);
+            color: #ffffff;
+            border: 0.35cqi solid #F68B1F;
+            border-radius: 999px;
+            padding: 0.7cqi 1cqi;
+            text-align: center;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.28);
+            line-height: 1.05;
+        }
+
+        .mc-name {
+            position: absolute;
+            top: 29.5%;
+            left: 31.5%;
+            color: #003366;
+            font-size: 4.2cqi;
+            font-weight: 700;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 64%;
+            z-index: 4;
+        }
+
+        .mc-position {
+            position: absolute;
+            top: 39.8%;
+            left: 31.5%;
+            color: #D97736;
+            font-size: 2.2cqi;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 64%;
+            z-index: 4;
+        }
+
+        .mc-divider {
+            position: absolute;
+            top: 46.2%;
+            left: 31.5%;
+            width: 62%;
+            height: 1px;
+            background: rgba(0, 45, 99, 0.45);
+            z-index: 4;
+        }
+
+        .mc-info-row {
+            position: absolute;
+            left: 31.5%;
+            color: #003366;
+            font-size: 1.85cqi;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 1cqi;
+            white-space: nowrap;
+            z-index: 4;
+        }
+
+        .mc-ribbon {
+            position: absolute;
+            top: 67.5%;
+            left: 29.5%;
+            right: 0;
+            height: 7.2%;
+            background: #002D63;
+            color: #ffffff;
+            font-size: 2.0cqi;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            padding-left: 2.4%;
+            z-index: 4;
+        }
+
+        .mc-social-grid {
+            position: absolute;
+            top: 76.8%;
+            left: 30%;
+            right: 3.5%;
+            height: 15.5%;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2.5%;
+            z-index: 4;
+        }
+
+        .mc-social-pill {
+            background: rgba(255, 255, 255, 0.88);
+            border-radius: 2.4cqi;
+            padding: 0 2.5cqi 0 1.6cqi;
+            display: flex;
+            align-items: center;
+            gap: 1.6cqi;
+            box-shadow: 0 2px 6px rgba(0, 45, 99, 0.08);
+            overflow: hidden;
+        }
+
+        /* Floating decorative badges on outer edge */
+        .mc-deco {
+            position: absolute;
+            z-index: 6;
+            pointer-events: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 999px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.22);
+        }
+
+        /* Smooth fade */
+        .fade-in {
+            animation: fadeIn 0.22s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-ttbBg pb-20 md:pb-10">
+
+    <!-- ===================================================================== -->
+    <!-- 1. TOP DEMO CONTROL BAR (Sticky Dark Navy Bar)                        -->
+    <!-- ===================================================================== -->
+    <div class="sticky top-0 z-50 bg-slate-900 text-white shadow-lg border-b border-slate-700">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center space-x-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span class="text-xs sm:text-sm font-bold tracking-wide text-white">DEMO v2:</span>
+                <span class="text-[11px] text-slate-300 hidden sm:inline">สลับบทบาทเพื่อดูเมนูและสิทธิ์ที่เปลี่ยนอัตโนมัติ</span>
+            </div>
+
+            <!-- Role Switcher Buttons -->
+            <div class="flex flex-wrap items-center gap-1.5">
+                <button onclick="switchPersona('non_social')" id="btn-role-non_social"
+                    class="role-btn px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-medium transition-all flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200">
+                    <i class="fa-solid fa-user"></i>
+                    <span>1. พนักงานทั่วไป</span>
+                </button>
+                <button onclick="switchPersona('social_member')" id="btn-role-social_member"
+                    class="role-btn px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-medium transition-all flex items-center gap-1.5 bg-ttbOrange text-white shadow">
+                    <i class="fa-solid fa-star"></i>
+                    <span>2. สมาชิก Social</span>
+                </button>
+                <button onclick="switchPersona('clsm')" id="btn-role-clsm"
+                    class="role-btn px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-medium transition-all flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200">
+                    <i class="fa-solid fa-users-gear"></i>
+                    <span>3. หัวหน้าทีม (CLSM)</span>
+                </button>
+                <button onclick="switchPersona('admin')" id="btn-role-admin"
+                    class="role-btn px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-medium transition-all flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    <span>4. ผู้ดูแลโครงการ</span>
+                </button>
+
+                <div class="h-5 w-px bg-slate-700 mx-1 hidden sm:block"></div>
+
+                <button onclick="openRegisterModal()"
+                    class="px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition-all flex items-center gap-1.5 shadow">
+                    <i class="fa-solid fa-user-plus"></i>
+                    <span>จำลองลงทะเบียน (Flow 1)</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- APP HEADER (Adapts to Current Persona)                                -->
+    <!-- ===================================================================== -->
+    <header class="bg-white border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-ttbBlue to-ttbBright text-white flex items-center justify-center font-bold shadow-md">
+                    <i class="fa-solid fa-layer-group text-lg"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-bold text-sm sm:text-base text-ttbBlue leading-tight">Sales Hub</h1>
+                        <span id="header-club-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-orange-100 text-ttbOrange border border-orange-200">
+                            Social Media Club & Debt Expert
+                        </span>
+                    </div>
+                    <p id="header-subtitle" class="text-[11px] text-slate-500">ระบบบันทึกยอดขายชุดเดียว · ไม่มีนับยอดซ้ำ</p>
+                </div>
+            </div>
+
+            <!-- Current User Info -->
+            <div class="flex items-center space-x-3">
+                <div class="text-right hidden sm:block">
+                    <div id="header-user-name" class="text-xs font-bold text-slate-800">-</div>
+                    <div id="header-user-meta" class="text-[11px] text-slate-500">-</div>
+                </div>
+                <img id="header-user-avatar" src="https://ui-avatars.com/api/?name=User&background=002D63&color=fff"
+                    alt="Avatar" class="w-9 h-9 rounded-full object-cover border-2 border-ttbBlue shadow-sm">
+            </div>
+        </div>
+
+        <!-- Desktop Navigation Tabs (Hidden on small mobile for Employee view) -->
+        <div id="desktop-nav-container" class="max-w-7xl mx-auto px-4 sm:px-6 border-t border-slate-100 hidden md:flex items-center space-x-1 overflow-x-auto hide-scrollbar">
+            <!-- Dynamically populated by JS -->
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- MAIN CONTENT CONTAINER                                                -->
+    <!-- ===================================================================== -->
+    <main id="main-content" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5">
+        <!-- Dynamically rendered views -->
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- MOBILE BOTTOM NAVIGATION BAR (Employee & Supervisor)                  -->
+    <!-- ===================================================================== -->
+    <nav id="mobile-bottom-nav" class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 shadow-[0_-4px_12px_rgba(0,0,0,0.06)] z-40 px-2 py-1.5 flex justify-around items-center">
+        <!-- Dynamically populated by JS -->
+    </nav>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 1: REGISTRATION FLOW (Flow 1)                                   -->
+    <!-- ===================================================================== -->
+    <div id="register-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col fade-in">
+            <!-- Modal Header -->
+            <div class="bg-gradient-to-r from-ttbBlue to-ttbBright text-white px-5 py-4 flex justify-between items-center">
+                <div>
+                    <h2 class="font-bold text-base flex items-center gap-2">
+                        <i class="fa-solid fa-id-card-clip text-ttbOrange"></i> ลงทะเบียนเข้าใช้งานระบบ (Flow 1)
+                    </h2>
+                    <p class="text-[11px] text-blue-100">พนักงานขายทุกคนใช้ระบบนี้ได้ ไม่จำกัดเฉพาะสมาชิก Social</p>
+                </div>
+                <button onclick="closeRegisterModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-5 overflow-y-auto space-y-4 text-xs sm:text-sm">
+                <!-- Step 1: Emp ID Lookup -->
+                <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2.5">
+                    <label class="block font-bold text-ttbBlue text-xs">1. ระบุรหัสพนักงานและอีเมลบริษัท (ดึงข้อมูลตั้งต้นอัตโนมัติ)</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="reg-emp-id" value="10099" placeholder="เช่น 10099"
+                            class="flex-1 px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-ttbBright/30 focus:border-ttbBright outline-none">
+                        <button onclick="lookupHrMaster()" class="px-3.5 py-2 bg-ttbBlue hover:bg-ttbBright text-white rounded-xl text-xs font-semibold transition">
+                            ดึงข้อมูล HR
+                        </button>
+                    </div>
+                    <div id="reg-hr-preview" class="bg-white p-3 rounded-xl border border-blue-100 grid grid-cols-2 gap-2 text-xs">
+                        <div><span class="text-slate-400 block text-[10px]">ชื่อ-นามสกุล (ล็อก)</span><span id="hr-name" class="font-bold text-slate-800">คุณณัฐพล รักขายดี</span></div>
+                        <div><span class="text-slate-400 block text-[10px]">ตำแหน่ง (ล็อก)</span><span id="hr-pos" class="font-bold text-ttbBlue">CLSA (ที่ปรึกษาสินเชื่อฯ)</span></div>
+                        <div><span class="text-slate-400 block text-[10px]">สาขา / เขต (ล็อก)</span><span id="hr-branch" class="font-semibold text-slate-700">สาขาลาดพร้าว · เขต 1</span></div>
+                        <div><span class="text-slate-400 block text-[10px]">หัวหน้าโดยตรง (ล็อก)</span><span id="hr-sup" class="font-semibold text-slate-700">คุณธนกร นำทีม (CLSM)</span></div>
+                    </div>
+                </div>
+
+                <!-- Step 2: Mandatory Consents -->
+                <div class="space-y-2">
+                    <label class="block font-bold text-ttbBlue text-xs">2. ความยินยอมและเงื่อนไขการใช้งาน (บังคับ)</label>
+                    <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                        <input type="checkbox" id="reg-consent-terms" checked class="mt-0.5 w-4 h-4 accent-ttbBlue rounded">
+                        <span class="text-xs text-slate-700">ยอมรับ <strong>เงื่อนไขการใช้งาน (Terms of Use)</strong> และรับทราบว่าจะไม่บันทึกข้อมูลส่วนบุคคลของลูกค้าลงในระบบ</span>
+                    </label>
+                    <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                        <input type="checkbox" id="reg-consent-privacy" checked class="mt-0.5 w-4 h-4 accent-ttbBlue rounded">
+                        <span class="text-xs text-slate-700">ยอมรับ <strong>ประกาศความเป็นส่วนตัว (Privacy Notice v2.0)</strong></span>
+                    </label>
+                </div>
+
+                <!-- Step 3: Social Member Question -->
+                <div class="p-4 rounded-xl border-2 border-orange-200 bg-orange-50/50 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <span class="font-bold text-ttbBlue text-xs sm:text-sm block">3. เป็นสมาชิก Social Media Club หรือไม่?</span>
+                            <span class="text-[11px] text-slate-500">หากไม่ใช่ ระบบจะซ่อนเมนู Social ให้หน้าจอเรียบง่าย</span>
+                        </div>
+                        <div class="relative inline-block w-12 mr-1 align-middle select-none transition duration-200 ease-in">
+                            <input type="checkbox" id="reg-is-social" onchange="toggleRegSocialFields()"
+                                class="toggle-orange absolute block w-6 h-6 rounded-full bg-white border-4 border-slate-300 appearance-none cursor-pointer transition-all duration-200"/>
+                            <label for="reg-is-social" class="toggle-label block overflow-hidden h-6 rounded-full bg-slate-300 cursor-pointer transition-all duration-200"></label>
+                        </div>
+                    </div>
+
+                    <!-- If NO -->
+                    <div id="reg-non-social-info" class="bg-white p-3 rounded-xl border border-slate-200 text-xs text-slate-600 flex items-center gap-2.5">
+                        <i class="fa-solid fa-bolt text-emerald-500 text-base"></i>
+                        <span><strong>โหมดพนักงานขายทั่วไป:</strong> กดยืนยันแล้วเข้าใช้งานบันทึกยอดขาย (และยอดรวบหนี้) ได้ทันที</span>
+                    </div>
+
+                    <!-- If YES -->
+                    <div id="reg-social-fields" class="hidden space-y-3 pt-2 border-t border-orange-200">
+                        <div class="bg-blue-50 border border-blue-200 p-2.5 rounded-xl text-[11px] text-ttbBlue flex items-start gap-2">
+                            <i class="fa-solid fa-circle-info mt-0.5 text-ttbBright"></i>
+                            <span><strong>หมายเหตุ:</strong> ระหว่างรออนุมัติสมาชิก Social พนักงานยังสามารถบันทึกยอดขายได้ตามปกติทันที ไม่ต้องรอ</span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-700 mb-1">ชื่อช่อง Facebook (อย่างน้อย 1 ช่อง)</label>
+                                <input type="text" id="reg-fb" placeholder="เช่น ณัฐพล สินเชื่อบ้าน ttb" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs bg-white outline-none focus:border-ttbBlue">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-700 mb-1">ชื่อช่อง TikTok</label>
+                                <input type="text" id="reg-tiktok" placeholder="เช่น @natthaphon_home" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs bg-white outline-none focus:border-ttbBlue">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-700 mb-1">คำแนะนำตัวบนการ์ด (Tagline)</label>
+                            <input type="text" id="reg-tagline" placeholder="เช่น ผู้เชี่ยวชาญสินเชื่อบ้านและรีไฟแนนซ์" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs bg-white outline-none focus:border-ttbBlue">
+                        </div>
+                        <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-white border border-orange-200 cursor-pointer">
+                            <input type="checkbox" id="reg-consent-card" class="mt-0.5 w-4 h-4 accent-ttbOrange rounded">
+                            <span class="text-[11px] text-slate-700"><strong>ความยินยอมแสดงการ์ดและรูปโปรไฟล์ (PDPA):</strong> ยินยอมให้นำรูปและชื่อช่อง Social แสดงใน Gallery การ์ดของโครงการ</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
+                <button onclick="closeRegisterModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-200 transition">ยกเลิก</button>
+                <button onclick="submitRegistration()" class="px-5 py-2 rounded-xl text-xs font-bold bg-ttbOrange hover:bg-orange-600 text-white shadow transition">
+                    <i class="fa-solid fa-check mr-1"></i> ยืนยันลงทะเบียน
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 2: RETURN REASON / LIVE DONE MINI MODAL (No prompt/alert!)      -->
+    <!-- ===================================================================== -->
+    <div id="action-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden fade-in">
+            <div class="bg-ttbBlue text-white px-5 py-3.5 flex justify-between items-center">
+                <h3 id="action-modal-title" class="font-bold text-sm">ดำเนินการ</h3>
+                <button onclick="closeActionModal()" class="text-white/70 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-5 space-y-3">
+                <p id="action-modal-desc" class="text-xs text-slate-600"></p>
+                <input type="text" id="action-modal-input" class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-sm outline-none focus:border-ttbBlue" placeholder="">
+            </div>
+            <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
+                <button onclick="closeActionModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-200">ยกเลิก</button>
+                <button id="action-modal-confirm" class="px-4 py-2 rounded-xl text-xs font-bold bg-ttbBlue hover:bg-ttbBright text-white shadow">ยืนยัน</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- TOAST NOTIFICATION                                                    -->
+    <!-- ===================================================================== -->
+    <div id="toast" class="fixed bottom-20 md:bottom-6 right-4 z-50 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-2xl text-xs flex items-center gap-2.5 transition-all duration-300 opacity-0 pointer-events-none translate-y-3 max-w-sm">
+        <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400 text-base"></i>
+        <span id="toast-msg" class="leading-snug">แจ้งเตือน</span>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- APPLICATION LOGIC & MOCK DATABASE                                     -->
+    <!-- ===================================================================== -->
+    <script>
+        // =========================================================================
+        // 1. MOCK DATABASE (Following Data Model Groups A - E)
+        // =========================================================================
+        const db = {
+            currentMonth: '2026-12',
+            currentMonthLabel: 'ธันวาคม 2569',
+
+            // C4. Activate Criteria (Editable in Admin Settings)
+            activateCriteria: {
+                period_month: '2026-12',
+                min_post: 3,
+                min_clip: 2,
+                min_live: 1,
+                backdate_limit_days: 3,
+                submit_deadline: '2026-12-28'
+            },
+
+            // A4. Products Master (Editable in Admin Settings)
+            products: [
+                { code: 'REFI', name: 'Refinance บ้าน', category: 'สินเชื่อ', unit: 'หลัง', amountLabel: 'ยอดอนุมัติ (บาท)', allow_debt_flag: true, visible_positions: ['CLSA', 'CLSM'] },
+                { code: 'HL', name: 'Home Loan (บ้านใหม่/มือสอง)', category: 'สินเชื่อ', unit: 'หลัง', amountLabel: 'ยอดอนุมัติ (บาท)', allow_debt_flag: false, visible_positions: ['CLSA', 'CFSA', 'CLSM'] },
+                { code: 'CYH', name: 'CYH (บ้านแลกเงิน)', category: 'สินเชื่อ', unit: 'หลัง', amountLabel: 'ยอดอนุมัติ (บาท)', allow_debt_flag: true, visible_positions: ['CLSA', 'CFSA', 'CLSM'] },
+                { code: 'CYC', name: 'CYC (รถแลกเงิน)', category: 'สินเชื่อ', unit: 'คัน', amountLabel: 'ยอดอนุมัติ (บาท)', allow_debt_flag: true, visible_positions: ['CLSA', 'AUTO', 'CLSM'] },
+                { code: 'C2G', name: 'C2G / สินเชื่อส่วนบุคคล', category: 'สินเชื่อ', unit: 'ราย', amountLabel: 'ยอดอนุมัติ (บาท)', allow_debt_flag: true, visible_positions: ['CLSA', 'CFSA', 'AUTO', 'CLSM'] },
+                { code: 'BA_LIFE', name: 'BA Life (ประกันชีวิต)', category: 'ประกัน', unit: 'กรมธรรม์', amountLabel: 'เบี้ยประกัน (บาท)', allow_debt_flag: false, visible_positions: ['CLSA', 'CFSA'] },
+                { code: 'BA_NONLIFE', name: 'BA Non-Life (ประกันวินาศภัย)', category: 'ประกัน', unit: 'กรมธรรม์', amountLabel: 'เบี้ยประกัน (บาท)', allow_debt_flag: false, visible_positions: ['CFSA', 'AUTO'] },
+                { code: 'CC', name: 'บัตรเครดิต ttb', category: 'บัตร', unit: 'ใบ', amountLabel: 'ยอดวงเงิน/ใส่ 0 ได้', allow_debt_flag: false, visible_positions: ['CFSA'] },
+                { code: 'FLASH', name: 'บัตรกดเงินสด Flash Card', category: 'บัตร', unit: 'ใบ', amountLabel: 'ยอดวงเงิน/ใส่ 0 ได้', allow_debt_flag: false, visible_positions: ['CFSA'] }
+            ],
+
+            // A3 + C1 + C2. Employees & Social Memberships
+            employees: [
+                {
+                    emp_id: '10002',
+                    full_name: 'คุณสมชาย ใจดี',
+                    position_code: 'CFSA',
+                    position_th: 'ที่ปรึกษาการเงินลูกค้าบุคคล',
+                    branch_name: 'สาขาสีลม',
+                    zone: 'เขต 1',
+                    region_zone: 'สีลม RH 1',
+                    supervisor_emp_id: '30001',
+                    role: 'staff',
+                    is_social_member: false,
+                    member_status: 'None',
+                    avatar: 'https://ui-avatars.com/api/?name=Somchai+J&background=002D63&color=fff&size=200'
+                },
+                {
+                    emp_id: '18733',
+                    full_name: 'จิรัชญา บูรภักดิ์',
+                    position_code: 'CLSA',
+                    position_th: 'ที่ปรึกษาอาวุโสสินเชื่อลูกค้าบุคคล',
+                    branch_name: 'สาขาลาดพร้าว',
+                    zone: 'ชลบุรี RH 2',
+                    region_zone: 'ชลบุรี RH 2',
+                    supervisor_emp_id: '30001',
+                    role: 'staff',
+                    is_social_member: true,
+                    member_status: 'Active',
+                    member_id: '0067',
+                    card_display_name: 'จิรัชญา บูรภักดิ์',
+                    card_tagline: 'ผู้เชี่ยวชาญสินเชื่อบ้าน รีไฟแนนซ์ และวางแผนรวบหนี้',
+                    card_visible: true,
+                    fb_channel: 'Jiratchaya Boorapakd',
+                    tiktok_channel: 'แอนนี่ทีทีบีที่ปรึกษาสินเชื่อ',
+                    avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=300&h=300&fit=crop'
+                },
+                {
+                    emp_id: '10003',
+                    full_name: 'ปวีณา รักงาน',
+                    position_code: 'CLSA',
+                    position_th: 'ที่ปรึกษาสินเชื่อลูกค้าบุคคล',
+                    branch_name: 'สาขาลาดพร้าว',
+                    zone: 'ลาดพร้าว RH 1',
+                    region_zone: 'ลาดพร้าว RH 1',
+                    supervisor_emp_id: '30001',
+                    role: 'staff',
+                    is_social_member: true,
+                    member_status: 'Active',
+                    member_id: '0082',
+                    card_display_name: 'ปวีณา รักงาน',
+                    card_tagline: 'ปรึกษาบ้านแลกเงิน CYH & ปิดหนี้บัตรใบเดียวจบ',
+                    card_visible: true,
+                    fb_channel: 'Paweena Home Loan',
+                    tiktok_channel: '@pang_debt_expert',
+                    avatar: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?w=300&h=300&fit=crop'
+                },
+                {
+                    emp_id: '10004',
+                    full_name: 'กิตติพงษ์ เก่งขาย',
+                    position_code: 'AUTO',
+                    position_th: 'ที่ปรึกษาสินเชื่อรถยนต์',
+                    branch_name: 'สาขาพระราม 9',
+                    zone: 'พระราม 9 RH 1',
+                    region_zone: 'พระราม 9 RH 1',
+                    supervisor_emp_id: '30001',
+                    role: 'staff',
+                    is_social_member: true,
+                    member_status: 'Active',
+                    member_id: '0095',
+                    card_display_name: 'กิตติพงษ์ เก่งขาย',
+                    card_tagline: 'รถแลกเงิน CYC อนุมัติไว รวบหนี้ลดดอกเบี้ย',
+                    card_visible: true,
+                    fb_channel: 'กิต รถแลกเงิน ttb',
+                    tiktok_channel: '@kit_cyc_ttb',
+                    avatar: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=300&h=300&fit=crop'
+                },
+                {
+                    emp_id: '20015',
+                    full_name: 'อัญญา แสนศรี',
+                    position_code: 'CFSA',
+                    position_th: 'ที่ปรึกษาการเงินลูกค้าบุคคล',
+                    branch_name: 'สาขากำแพงเพชร',
+                    zone: 'นครสวรรค์ RH 3',
+                    region_zone: 'นครสวรรค์ RH 3',
+                    supervisor_emp_id: '30001',
+                    role: 'staff',
+                    is_social_member: true,
+                    member_status: 'Active',
+                    member_id: '0112',
+                    card_display_name: 'อัญญา แสนศรี',
+                    card_tagline: 'วางแผนการเงิน ประกันชีวิต และสินเชื่อบ้าน ttb',
+                    card_visible: true,
+                    fb_channel: 'Anya ttb Finance',
+                    tiktok_channel: '@anya_ttb_care',
+                    avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=300&h=300&fit=crop'
+                },
+                {
+                    emp_id: '30001',
+                    full_name: 'คุณธนกร นำทีม',
+                    position_code: 'CLSM',
+                    position_th: 'ผู้จัดการทีมสินเชื่อลูกค้าบุคคล',
+                    branch_name: 'สำนักงานเขต 1',
+                    zone: 'กรุงเทพฯ RH 1',
+                    region_zone: 'กรุงเทพฯ RH 1',
+                    supervisor_emp_id: '40001',
+                    role: 'supervisor',
+                    is_social_member: true,
+                    member_status: 'Active',
+                    member_id: '0012',
+                    card_display_name: 'ธนกร นำทีม (CLSM)',
+                    card_tagline: 'โค้ชทีมขายสินเชื่อและ Social Media เขต 1',
+                    card_visible: true,
+                    fb_channel: 'Thanakorn Team1',
+                    tiktok_channel: '@coach_thanakorn',
+                    avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=300&h=300&fit=crop'
+                },
+                {
+                    emp_id: '90001',
+                    full_name: 'ผู้ดูแลโครงการ (Admin)',
+                    position_code: 'ADMIN',
+                    position_th: 'Project Admin · Retail Academy',
+                    branch_name: 'สำนักงานใหญ่',
+                    zone: 'ส่วนกลาง',
+                    region_zone: 'สำนักงานใหญ่',
+                    supervisor_emp_id: null,
+                    role: 'project_admin',
+                    is_social_member: true,
+                    member_status: 'Active',
+                    avatar: 'https://ui-avatars.com/api/?name=Admin+SMC&background=F68B1F&color=fff&size=200'
+                }
+            ],
+
+            // Pending Social Membership Requests (for Admin approval)
+            pendingSocialRequests: [
+                {
+                    emp_id: '10055',
+                    full_name: 'คุณศิริพร มุ่งมั่น',
+                    position_code: 'CFSA',
+                    branch_name: 'สาขาสีลม',
+                    fb_channel: 'Siriporn ttb Finance',
+                    tiktok_channel: '@porn_ttb_money',
+                    tagline: 'วางแผนการเงินและประกันชีวิต ttb',
+                    requested_at: '2026-12-01 10:15'
+                }
+            ],
+
+            // C3. Social Activities (Post / Clip / Live)
+            socialActivities: [
+                { id: 'ACT-01', emp_id: '18733', type: 'Post', date: '2026-12-01', time: '10:00', platform: 'Facebook', topic: 'รีไฟแนนซ์บ้านลดดอกเบี้ย', link: 'https://fb.com/post/101', status: 'ทำแล้ว', review_status: 'ผ่าน', is_backdated: false, backdate_reason: '' },
+                { id: 'ACT-02', emp_id: '18733', type: 'Post', date: '2026-12-01', time: '14:00', platform: 'Facebook', topic: 'เคสรวบหนี้บัตรเครดิตด้วย CYH', link: 'https://fb.com/post/102', status: 'ทำแล้ว', review_status: 'ผ่าน', is_backdated: false, backdate_reason: '' },
+                { id: 'ACT-03', emp_id: '18733', type: 'Clip', date: '2026-12-01', time: '16:30', platform: 'TikTok', topic: '3 เทคนิคกู้บ้านให้ผ่านฉลุย', link: 'https://tiktok.com/@annie/v1', status: 'ทำแล้ว', review_status: 'ผ่าน', is_backdated: false, backdate_reason: '' },
+                { id: 'ACT-04', emp_id: '18733', type: 'Clip', date: '2026-12-01', time: '18:00', platform: 'TikTok', topic: 'ผ่อนบ้านเดือนละหมื่น ทำยังไง?', link: 'https://tiktok.com/@annie/v2', status: 'ทำแล้ว', review_status: 'ผ่าน', is_backdated: false, backdate_reason: '' },
+                { id: 'ACT-05', emp_id: '18733', type: 'Live', date: '2026-12-01', time: '19:30', platform: 'TikTok', topic: 'ถาม-ตอบ รีไฟแนนซ์ & รวบหนี้', link: 'https://tiktok.com/@annie/live1', status: 'ทำแล้ว', review_status: 'ผ่าน', is_backdated: false, backdate_reason: '' },
+                { id: 'ACT-06', emp_id: '18733', type: 'Live', date: '2026-12-03', time: '20:00', platform: 'TikTok', topic: 'เจาะลึกดอกเบี้ยบ้าน ธ.ค. 69', link: '', status: 'วางแผน', review_status: 'ร่าง', is_backdated: false, backdate_reason: '' },
+                // Paweena
+                { id: 'ACT-07', emp_id: '10003', type: 'Post', date: '2026-12-01', time: '11:00', platform: 'Facebook', topic: 'รวบหนี้บ้านแลกเงิน', link: 'https://fb.com/p/201', status: 'ทำแล้ว', review_status: 'ผ่าน', is_backdated: false, backdate_reason: '' },
+                { id: 'ACT-08', emp_id: '10003', type: 'Live', date: '2026-12-02', time: '19:00', platform: 'TikTok', topic: 'ไลฟ์สดตอบคำถามรวบหนี้', link: '', status: 'วางแผน', review_status: 'ร่าง', is_backdated: false, backdate_reason: '' },
+                { id: 'ACT-09', emp_id: '10003', type: 'Clip', date: '2026-11-24', time: '15:00', platform: 'TikTok', topic: 'รีวิวเคสรวบหนี้ (บันทึกย้อนหลัง)', link: 'https://tiktok.com/@pang/v9', status: 'ทำแล้ว', review_status: 'ส่งตรวจ', is_backdated: true, backdate_reason: 'ติดงานออกบูธนอกสถานที่ เพิ่งได้ลิงก์คลิป' },
+                // Kittipong
+                { id: 'ACT-10', emp_id: '10004', type: 'Post', date: '2026-12-01', time: '09:00', platform: 'Facebook', topic: 'รถแลกเงินไม่โอนเล่ม', link: 'https://fb.com/k/301', status: 'ทำแล้ว', review_status: 'ผ่าน', is_backdated: false, backdate_reason: '' },
+                { id: 'ACT-11', emp_id: '10004', type: 'Post', date: '2026-12-01', time: '12:00', platform: 'Facebook', topic: 'เช็กวงเงินรถแลกเงินฟรี', link: 'https://fb.com/k/302', status: 'ทำแล้ว', review_status: 'ผ่าน', is_backdated: false, backdate_reason: '' },
+                { id: 'ACT-12', emp_id: '10004', type: 'Post', date: '2026-12-01', time: '17:00', platform: 'Facebook', topic: 'รวมหนี้ด้วยรถคันเดิม', link: 'https://fb.com/k/303', status: 'ทำแล้ว', review_status: 'ผ่าน', is_backdated: false, backdate_reason: '' },
+                { id: 'ACT-13', emp_id: '10004', type: 'Clip', date: '2026-12-01', time: '18:00', platform: 'TikTok', topic: 'CYC ดอกเบี้ยต่ำ', link: 'https://tiktok.com/@kit/v1', status: 'ทำแล้ว', review_status: 'ผ่าน', is_backdated: false, backdate_reason: '' },
+                { id: 'ACT-14', emp_id: '10004', type: 'Clip', date: '2026-12-01', time: '19:00', platform: 'TikTok', topic: 'วิธีเตรียมเอกสารรถแลกเงิน', link: 'https://tiktok.com/@kit/v2', status: 'ทำแล้ว', review_status: 'ผ่าน', is_backdated: false, backdate_reason: '' },
+                { id: 'ACT-15', emp_id: '10004', type: 'Live', date: '2026-12-01', time: '20:30', platform: 'TikTok', topic: 'ไลฟ์ตอบคำถาม CYC', link: 'https://tiktok.com/@kit/live1', status: 'ทำแล้ว', review_status: 'ผ่าน', is_backdated: false, backdate_reason: '' },
+                { id: 'ACT-16', emp_id: '10004', type: 'Live', date: '2026-12-04', time: '20:00', platform: 'Facebook', topic: 'โปรโมชันรถแลกเงินส่งท้ายปี', link: '', status: 'วางแผน', review_status: 'ร่าง', is_backdated: false, backdate_reason: '' }
+            ],
+
+            // D1 + D2. Unified Sales Entries (Header + Items)
+            salesEntries: [
+                {
+                    entry_id: 'SE-202612-001',
+                    emp_id: '18733',
+                    branch_name: 'สาขาลาดพร้าว',
+                    sales_date: '2026-12-01',
+                    period: '2026-12',
+                    status: 'ผ่าน',
+                    review_note: '',
+                    items: [
+                        { product_code: 'REFI', qty: 2, amount: 4500000, is_debt: true, is_social: true, platform: 'TikTok Live', related_activity_id: 'ACT-05', note: 'ลูกค้าทักจากไลฟ์' },
+                        { product_code: 'REFI', qty: 1, amount: 2000000, is_debt: true, is_social: false, platform: '', related_activity_id: '', note: 'ลูกค้า Walk-in สาขา' },
+                        { product_code: 'CYH', qty: 1, amount: 3200000, is_debt: false, is_social: true, platform: 'Facebook', related_activity_id: 'ACT-01', note: 'อินบ็อกซ์เพจ' },
+                        { product_code: 'C2G', qty: 3, amount: 450000, is_debt: true, is_social: false, platform: '', related_activity_id: '', note: 'รวบหนี้หน้าเคาน์เตอร์' }
+                    ]
+                },
+                {
+                    entry_id: 'SE-202612-002',
+                    emp_id: '10002',
+                    branch_name: 'สาขาสีลม',
+                    sales_date: '2026-12-01',
+                    period: '2026-12',
+                    status: 'ผ่าน',
+                    review_note: '',
+                    items: [
+                        { product_code: 'CYH', qty: 1, amount: 1800000, is_debt: true, is_social: false, platform: '', related_activity_id: '', note: 'รวบหนี้ลูกค้าเดิม' },
+                        { product_code: 'BA_LIFE', qty: 2, amount: 120000, is_debt: false, is_social: false, platform: '', related_activity_id: '', note: 'ประกันสะสมทรัพย์' },
+                        { product_code: 'CC', qty: 4, amount: 0, is_debt: false, is_social: false, platform: '', related_activity_id: '', note: 'ttb so fast' }
+                    ]
+                },
+                {
+                    entry_id: 'SE-202612-003',
+                    emp_id: '10003',
+                    branch_name: 'สาขาลาดพร้าว',
+                    sales_date: '2026-12-01',
+                    period: '2026-12',
+                    status: 'ส่งตรวจ',
+                    review_note: '',
+                    items: [
+                        { product_code: 'CYH', qty: 1, amount: 2600000, is_debt: true, is_social: true, platform: 'TikTok Clip', related_activity_id: 'ACT-09', note: 'ทักมาจากคลิปรีวิว' },
+                        { product_code: 'HL', qty: 1, amount: 3100000, is_debt: false, is_social: false, platform: '', related_activity_id: '', note: 'โครงการพันธมิตร' }
+                    ]
+                },
+                {
+                    entry_id: 'SE-202612-004',
+                    emp_id: '10004',
+                    branch_name: 'สาขาพระราม 9',
+                    sales_date: '2026-12-01',
+                    period: '2026-12',
+                    status: 'ผ่าน',
+                    review_note: '',
+                    items: [
+                        { product_code: 'CYC', qty: 2, amount: 950000, is_debt: true, is_social: true, platform: 'TikTok Live', related_activity_id: 'ACT-15', note: 'รวบหนี้ด้วย CYC' },
+                        { product_code: 'CYC', qty: 1, amount: 420000, is_debt: false, is_social: true, platform: 'Facebook', related_activity_id: 'ACT-10', note: 'ใช้เงินหมุนเวียน' }
+                    ]
+                }
+            ]
+        };
+
+        // =========================================================================
+        // 2. APPLICATION STATE
+        // =========================================================================
+        let state = {
+            persona: 'social_member', // 'non_social' | 'social_member' | 'clsm' | 'admin'
+            activeTab: 'home',
+            salesDraftLines: [],
+            customCardBg: null, // Optional uploaded 'Member card BG.jpg' DataURL
+            galleryTab: 'cards', // 'cards' | 'live_calendar'
+            galleryFilters: { search: '', region: 'ALL', position: 'ALL', status: 'ALL' },
+            clsmReviewTab: 'sales', // 'sales' | 'activities'
+            adminTab: 'overview' // 'overview' | 'social' | 'debt' | 'approvals' | 'settings'
+        };
+
+        let chartInstances = {};
+
+        // Helper: Get current user object
+        function getCurrentUser() {
+            if (state.persona === 'non_social') return db.employees.find(e => e.emp_id === '10002');
+            if (state.persona === 'social_member') return db.employees.find(e => e.emp_id === '18733');
+            if (state.persona === 'clsm') return db.employees.find(e => e.emp_id === '30001');
+            return db.employees.find(e => e.emp_id === '90001');
+        }
+
+        function getProduct(code) {
+            return db.products.find(p => p.code === code) || { name: code, unit: 'รายการ', allow_debt_flag: false };
+        }
+
+        function formatTHB(num) {
+            return Number(num || 0).toLocaleString('th-TH');
+        }
+
+        // Calculate 4-Group Sales Matrix for a given list of entries
+        function calcSalesStats(entries) {
+            let stats = {
+                totalAmount: 0,
+                debtTotal: 0,
+                socialTotal: 0,
+                debtSocial: 0,     // 1. รวบหนี้จาก Social
+                debtNormal: 0,     // 2. รวบหนี้ปกติ
+                nonDebtSocial: 0,  // 3. ยอดขาย Social (ไม่ใช่รวบหนี้)
+                nonDebtNormal: 0,  // 4. ยอดขายปกติ
+                itemCount: 0,
+                byPlatform: { 'TikTok Live': 0, 'TikTok Clip': 0, 'Facebook': 0 },
+                debtByProduct: {}
+            };
+
+            entries.forEach(entry => {
+                if (entry.status === 'ยกเลิก') return;
+                entry.items.forEach(item => {
+                    const amt = Number(item.amount) || 0;
+                    stats.totalAmount += amt;
+                    stats.itemCount += 1;
+                    if (item.is_debt) {
+                        stats.debtTotal += amt;
+                        stats.debtByProduct[item.product_code] = (stats.debtByProduct[item.product_code] || 0) + amt;
+                    }
+                    if (item.is_social) {
+                        stats.socialTotal += amt;
+                        if (item.platform && stats.byPlatform[item.platform] !== undefined) {
+                            stats.byPlatform[item.platform] += amt;
+                        }
+                    }
+
+                    if (item.is_debt && item.is_social) stats.debtSocial += amt;
+                    else if (item.is_debt && !item.is_social) stats.debtNormal += amt;
+                    else if (!item.is_debt && item.is_social) stats.nonDebtSocial += amt;
+                    else stats.nonDebtNormal += amt;
+                });
+            });
+            return stats;
+        }
+
+        // Calculate Monthly Activate Progress for an employee
+        function getActivateProgress(empId) {
+            const acts = db.socialActivities.filter(a => a.emp_id === empId && a.status === 'ทำแล้ว' && a.review_status === 'ผ่าน');
+            const post = acts.filter(a => a.type === 'Post').length;
+            const clip = acts.filter(a => a.type === 'Clip').length;
+            const live = acts.filter(a => a.type === 'Live').length;
+            const c = db.activateCriteria;
+            const isActivated = post >= c.min_post && clip >= c.min_clip && live >= c.min_live;
+            return { post, clip, live, isActivated };
+        }
+
+        // =========================================================================
+        // 3. PERSONA SWITCHER, NAVIGATION & MAIN RENDERER
+        // =========================================================================
+        function getNavItems(user) {
+            if (state.persona === 'non_social') {
+                return [
+                    { id: 'home', label: 'หน้าแรก', icon: 'fa-house' },
+                    { id: 'sales', label: 'บันทึกยอด', icon: 'fa-plus-circle' },
+                    { id: 'history', label: 'ประวัติยอด', icon: 'fa-clock-rotate-left' },
+                    { id: 'profile', label: 'โปรไฟล์', icon: 'fa-user-gear' }
+                ];
+            }
+            if (state.persona === 'social_member') {
+                return [
+                    { id: 'home', label: 'หน้าแรก', icon: 'fa-house' },
+                    { id: 'sales', label: 'บันทึกยอด', icon: 'fa-plus-circle' },
+                    { id: 'card', label: 'การ์ด Social', icon: 'fa-id-card' },
+                    { id: 'activities', label: 'Live & กิจกรรม', icon: 'fa-video' },
+                    { id: 'gallery', label: 'Gallery', icon: 'fa-grip' },
+                    { id: 'history', label: 'ประวัติยอด', icon: 'fa-clock-rotate-left' }
+                ];
+            }
+            if (state.persona === 'clsm') {
+                return [
+                    { id: 'clsm_dash', label: 'Dashboard ทีม', icon: 'fa-users-gear' },
+                    { id: 'gallery', label: 'การ์ดลูกทีม', icon: 'fa-id-card' },
+                    { id: 'sales', label: 'บันทึกยอด', icon: 'fa-plus-circle' },
+                    { id: 'card', label: 'การ์ดของฉัน', icon: 'fa-star' }
+                ];
+            }
+            return [
+                { id: 'admin_dash', label: 'Dashboard โครงการ', icon: 'fa-chart-pie' },
+                { id: 'gallery', label: 'Gallery การ์ดทั้งหมด', icon: 'fa-id-card' }
+            ];
+        }
+
+        function switchPersona(persona) {
+            state.persona = persona;
+            const defaultTabs = {
+                non_social: 'home',
+                social_member: 'home',
+                clsm: 'clsm_dash',
+                admin: 'admin_dash'
+            };
+            state.activeTab = defaultTabs[persona] || 'home';
+            initSalesDraftLines();
+            renderApp();
+            const user = getCurrentUser();
+            showToast(`สลับมุมมองเป็น: ${user.full_name} (${user.position_code})`, 'info');
+        }
+
+        function switchTab(tabId) {
+            state.activeTab = tabId;
+            renderApp();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function renderApp() {
+            const user = getCurrentUser();
+            if (!user) return;
+
+            // Update Role Switcher Buttons
+            ['non_social', 'social_member', 'clsm', 'admin'].forEach(r => {
+                const btn = document.getElementById(`btn-role-${r}`);
+                if (!btn) return;
+                if (r === state.persona) {
+                    btn.className = 'role-btn px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition-all flex items-center gap-1.5 bg-ttbOrange text-white shadow';
+                } else {
+                    btn.className = 'role-btn px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-medium transition-all flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200';
+                }
+            });
+
+            // Update Header User Info
+            document.getElementById('header-user-name').innerText = user.full_name;
+            document.getElementById('header-user-meta').innerText = `${user.position_code} · ${user.branch_name}`;
+            document.getElementById('header-user-avatar').src = user.avatar;
+
+            const clubBadge = document.getElementById('header-club-badge');
+            if (state.persona === 'non_social') {
+                clubBadge.innerText = 'Debt Expert & Sales';
+                clubBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-ttbBright border border-blue-200';
+            } else {
+                clubBadge.innerText = 'Social Media Club & Debt Expert';
+                clubBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-orange-100 text-ttbOrange border border-orange-200';
+            }
+
+            // Render Navigation (Desktop & Mobile)
+            const navItems = getNavItems(user);
+            if (!navItems.some(n => n.id === state.activeTab)) {
+                state.activeTab = navItems[0].id;
+            }
+
+            document.getElementById('desktop-nav-container').innerHTML = navItems.map(item => `
+                <button onclick="switchTab('${item.id}')"
+                    class="px-4 py-3 text-xs font-bold border-b-2 transition-all flex items-center gap-2 whitespace-nowrap ${
+                        state.activeTab === item.id
+                            ? 'border-ttbOrange text-ttbBlue bg-orange-50/40'
+                            : 'border-transparent text-slate-500 hover:text-ttbBlue hover:bg-slate-50'
+                    }">
+                    <i class="fa-solid ${item.icon}"></i>
+                    <span>${item.label}</span>
+                </button>
+            `).join('');
+
+            document.getElementById('mobile-bottom-nav').innerHTML = navItems.slice(0, 5).map(item => `
+                <button onclick="switchTab('${item.id}')"
+                    class="flex flex-col items-center justify-center py-1 px-2 rounded-xl text-[10px] font-semibold transition-all ${
+                        state.activeTab === item.id ? 'text-ttbOrange' : 'text-slate-400'
+                    }">
+                    <i class="fa-solid ${item.icon} text-base mb-0.5"></i>
+                    <span class="truncate max-w-[64px]">${item.label}</span>
+                </button>
+            `).join('');
+
+            // Destroy existing Chart.js instances before re-rendering
+            Object.values(chartInstances).forEach(ch => { if (ch && ch.destroy) ch.destroy(); });
+            chartInstances = {};
+
+            // Render Main View
+            const main = document.getElementById('main-content');
+            if (state.activeTab === 'home') main.innerHTML = renderEmployeeHome(user);
+            else if (state.activeTab === 'sales') main.innerHTML = renderSalesForm(user);
+            else if (state.activeTab === 'history') main.innerHTML = renderSalesHistory(user);
+            else if (state.activeTab === 'profile') main.innerHTML = renderProfilePage(user);
+            else if (state.activeTab === 'card') main.innerHTML = renderMySocialCard(user);
+            else if (state.activeTab === 'activities') main.innerHTML = renderActivitiesPage(user);
+            else if (state.activeTab === 'gallery') main.innerHTML = renderGalleryPage(user);
+            else if (state.activeTab === 'clsm_dash') main.innerHTML = renderClsmDashboard(user);
+            else if (state.activeTab === 'admin_dash') {
+                main.innerHTML = renderAdminDashboard();
+                if (state.adminTab === 'overview') {
+                    setTimeout(() => initAdminCharts(), 30);
+                }
+            }
+        }
+
+        // =========================================================================
+        // 4. VIEW: EMPLOYEE HOME (Screen 2)
+        // =========================================================================
+        function renderEmployeeHome(user) {
+            const myEntries = db.salesEntries.filter(e => e.emp_id === user.emp_id);
+            const stats = calcSalesStats(myEntries);
+            const prog = user.is_social_member ? getActivateProgress(user.emp_id) : null;
+            const c = db.activateCriteria;
+            const returnedEntries = myEntries.filter(e => e.status === 'ส่งกลับ');
+
+            return `
+            <div class="max-w-4xl mx-auto space-y-5 fade-in">
+                <!-- Welcome Banner + Primary CTA -->
+                <div class="bg-gradient-to-br from-ttbBlue via-[#003B82] to-ttbBright text-white p-5 rounded-2xl shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="flex items-center gap-3.5">
+                        <img src="${user.avatar}" class="w-14 h-14 rounded-2xl object-cover border-2 border-white/80 shadow">
+                        <div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <h2 class="font-bold text-base sm:text-lg">${user.full_name}</h2>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${user.is_social_member ? 'bg-ttbOrange text-white' : 'bg-white/20 text-blue-100'}">
+                                    ${user.is_social_member ? '★ สมาชิก Social Club' : 'พนักงานขายทั่วไป'}
+                                </span>
+                            </div>
+                            <p class="text-xs text-blue-100 mt-0.5">${user.position_code} · ${user.branch_name} · รอบเดือน ${db.currentMonthLabel}</p>
+                        </div>
+                    </div>
+                    <button onclick="switchTab('sales')"
+                        class="w-full sm:w-auto px-5 py-3 bg-ttbOrange hover:bg-orange-500 text-white font-bold text-sm rounded-xl shadow-lg flex items-center justify-center gap-2 transition active:scale-95">
+                        <i class="fa-solid fa-plus-circle text-base"></i>
+                        <span>บันทึกยอดขาย</span>
+                    </button>
+                </div>
+
+                ${returnedEntries.length > 0 ? `
+                    <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 flex items-center justify-between gap-2">
+                        <div><i class="fa-solid fa-circle-exclamation mr-1.5"></i> มีรายการยอดขายถูกส่งกลับแก้ไข <strong>${returnedEntries.length} รายการ</strong></div>
+                        <button onclick="switchTab('history')" class="px-3 py-1 bg-rose-600 text-white rounded-lg font-bold">ตรวจสอบ</button>
+                    </div>
+                ` : ''}
+
+                <!-- 3 Core Totals + 4-Group Matrix -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                        <span class="text-xs text-slate-500 block">ยอดขายรวมเดือนนี้ (ทุกกลุ่ม)</span>
+                        <span class="text-2xl font-bold text-ttbBlue mt-1 block">${formatTHB(stats.totalAmount)} ฿</span>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl border border-blue-200 shadow-sm">
+                        <span class="text-xs text-ttbBright font-semibold block"><i class="fa-solid fa-hand-holding-dollar mr-1"></i> ยอดรวบหนี้ (Debt Expert)</span>
+                        <span class="text-2xl font-bold text-ttbBright mt-1 block">${formatTHB(stats.debtTotal)} ฿</span>
+                    </div>
+                    ${user.is_social_member ? `
+                        <div class="bg-white p-4 rounded-2xl border border-orange-200 shadow-sm">
+                            <span class="text-xs text-ttbOrange font-semibold block"><i class="fa-solid fa-bullhorn mr-1"></i> ยอดที่ได้จาก Social</span>
+                            <span class="text-2xl font-bold text-ttbOrange mt-1 block">${formatTHB(stats.socialTotal)} ฿</span>
+                        </div>
+                    ` : `
+                        <div class="bg-slate-50 p-4 rounded-2xl border border-dashed border-slate-300 flex flex-col justify-center">
+                            <span class="text-xs font-bold text-slate-600">โหมดหน้าจอเรียบง่าย</span>
+                            <span class="text-[11px] text-slate-500 mt-0.5">ซ่อนเมนู Social อัตโนมัติ สนใจสมัครเข้าคลับได้ที่เมนูโปรไฟล์</span>
+                        </div>
+                    `}
+                </div>
+
+                <!-- 4-Group Sales Breakdown Table -->
+                <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+                    <div class="flex justify-between items-center">
+                        <h3 class="font-bold text-sm text-ttbBlue"><i class="fa-solid fa-table-cells-large text-ttbOrange mr-1.5"></i> สรุปยอดขาย 4 กลุ่ม (ยอดชุดเดียว ไม่นับซ้ำ)</h3>
+                        <span class="text-[11px] text-slate-400">อัปเดตอัตโนมัติ</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5 text-xs">
+                        <div class="p-3 rounded-xl bg-orange-50/70 border border-orange-200">
+                            <span class="text-[11px] text-slate-500 block">1. รวบหนี้จาก Social</span>
+                            <span class="font-bold text-base text-ttbOrange">${user.is_social_member ? `${formatTHB(stats.debtSocial)} ฿` : '-'}</span>
+                        </div>
+                        <div class="p-3 rounded-xl bg-blue-50/70 border border-blue-200">
+                            <span class="text-[11px] text-slate-500 block">2. รวบหนี้ช่องทางปกติ</span>
+                            <span class="font-bold text-base text-ttbBright">${formatTHB(stats.debtNormal)} ฿</span>
+                        </div>
+                        <div class="p-3 rounded-xl bg-amber-50/60 border border-amber-200">
+                            <span class="text-[11px] text-slate-500 block">3. ยอดขาย Social (ไม่ใช่รวบหนี้)</span>
+                            <span class="font-bold text-base text-amber-700">${user.is_social_member ? `${formatTHB(stats.nonDebtSocial)} ฿` : '-'}</span>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                            <span class="text-[11px] text-slate-500 block">4. ยอดขายปกติ</span>
+                            <span class="font-bold text-base text-slate-700">${formatTHB(stats.nonDebtNormal)} ฿</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Social Activate Progress (Only for Social Members) -->
+                ${user.is_social_member ? `
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+                    <div class="flex flex-wrap justify-between items-center gap-2">
+                        <div>
+                            <h3 class="font-bold text-sm text-ttbBlue"><i class="fa-solid fa-fire text-ttbOrange mr-1.5"></i> ความคืบหน้า Activate รายเดือน (${db.currentMonthLabel})</h3>
+                            <p class="text-[11px] text-slate-500">วันปิดรอบ: ${c.submit_deadline} · นับเฉพาะรายการที่ผ่านการตรวจ</p>
+                        </div>
+                        <span class="px-3 py-1 rounded-full text-xs font-bold ${prog.isActivated ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">
+                            ${prog.isActivated ? '✓ ผ่านเกณฑ์ Active แล้ว' : 'กำลังสะสมกิจกรรม'}
+                        </span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-3 text-center text-xs">
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                            <div class="text-slate-500">Post</div>
+                            <div class="text-lg font-bold text-ttbBlue mt-0.5">${prog.post} / ${c.min_post}</div>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                            <div class="text-slate-500">Clip</div>
+                            <div class="text-lg font-bold text-ttbBlue mt-0.5">${prog.clip} / ${c.min_clip}</div>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                            <div class="text-slate-500">Live</div>
+                            <div class="text-lg font-bold text-ttbBlue mt-0.5">${prog.live} / ${c.min_live}</div>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap gap-2 pt-1">
+                        <button onclick="switchTab('card')" class="px-3.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-ttbBlue text-xs font-bold">
+                            <i class="fa-solid fa-id-card mr-1"></i> ดูการ์ด Social ของฉัน
+                        </button>
+                        <button onclick="switchTab('activities')" class="px-3.5 py-2 rounded-xl bg-orange-50 hover:bg-orange-100 text-ttbOrange text-xs font-bold">
+                            <i class="fa-solid fa-video mr-1"></i> ลงตาราง Live / ส่งกิจกรรม
+                        </button>
+                    </div>
+                </div>
+                ` : ''}
+            </div>`;
+        }
+
+        // =========================================================================
+        // 5. VIEW: UNIFIED MULTI-PRODUCT SALES FORM (Flow 2)
+        // =========================================================================
+        function getVisibleProductsForUser(user) {
+            const filtered = db.products.filter(p => p.visible_positions.includes(user.position_code));
+            return filtered.length > 0 ? filtered : db.products;
+        }
+
+        function initSalesDraftLines() {
+            const user = getCurrentUser();
+            const visible = getVisibleProductsForUser(user);
+            const firstProd = visible[0] ? visible[0].code : 'CYH';
+            state.salesDraftLines = [
+                { product_code: firstProd, qty: 1, amount: '', is_debt: false, is_social: false, platform: 'TikTok Live', related_activity_id: '', note: '' }
+            ];
+        }
+
+        function addSalesDraftLine() {
+            const user = getCurrentUser();
+            const visible = getVisibleProductsForUser(user);
+            const defaultCode = visible[0] ? visible[0].code : 'CYH';
+            state.salesDraftLines.push({
+                product_code: defaultCode, qty: 1, amount: '', is_debt: false, is_social: false, platform: 'TikTok Live', related_activity_id: '', note: ''
+            });
+            renderApp();
+        }
+
+        function removeSalesDraftLine(idx) {
+            if (state.salesDraftLines.length <= 1) {
+                showToast('ต้องมีอย่างน้อย 1 บรรทัดรายการ', 'info');
+                return;
+            }
+            state.salesDraftLines.splice(idx, 1);
+            renderApp();
+        }
+
+        function updateDraftLine(idx, field, value) {
+            const line = state.salesDraftLines[idx];
+            if (!line) return;
+            line[field] = value;
+
+            if (field === 'product_code') {
+                const prod = getProduct(value);
+                if (!prod.allow_debt_flag) line.is_debt = false;
+                renderApp();
+                return;
+            }
+            if (field === 'is_debt' || field === 'is_social') {
+                renderApp();
+                return;
+            }
+            updateSalesSummaryBox();
+        }
+
+        function calcDraftSummary() {
+            let total = 0, debt = 0, social = 0;
+            state.salesDraftLines.forEach(l => {
+                const amt = Number(l.amount) || 0;
+                total += amt;
+                if (l.is_debt) debt += amt;
+                if (l.is_social) social += amt;
+            });
+            return { total, debt, social };
+        }
+
+        function updateSalesSummaryBox() {
+            const sum = calcDraftSummary();
+            const elTotal = document.getElementById('draft-sum-total');
+            const elDebt = document.getElementById('draft-sum-debt');
+            const elSocial = document.getElementById('draft-sum-social');
+            if (elTotal) elTotal.innerText = `${formatTHB(sum.total)} ฿`;
+            if (elDebt) elDebt.innerText = `${formatTHB(sum.debt)} ฿`;
+            if (elSocial) elSocial.innerText = `${formatTHB(sum.social)} ฿`;
+        }
+
+        function renderSalesForm(user) {
+            if (!state.salesDraftLines || state.salesDraftLines.length === 0) initSalesDraftLines();
+            const visibleProducts = getVisibleProductsForUser(user);
+            const myActs = db.socialActivities.filter(a => a.emp_id === user.emp_id && a.status === 'ทำแล้ว');
+            const sum = calcDraftSummary();
+
+            return `
+            <div class="max-w-3xl mx-auto space-y-4 fade-in">
+                <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap justify-between items-center gap-3">
+                    <div>
+                        <h2 class="text-base font-bold text-ttbBlue"><i class="fa-solid fa-file-invoice-dollar text-ttbOrange mr-1.5"></i> บันทึกยอดขาย (ฟอร์มเดียวหลายผลิตภัณฑ์)</h2>
+                        <p class="text-xs text-slate-500">แสดงเฉพาะผลิตภัณฑ์ของตำแหน่ง <strong>${user.position_code}</strong> (${visibleProducts.length} รายการ) · ห้ามกรอกข้อมูลส่วนบุคคลลูกค้า</p>
+                    </div>
+                    <div class="flex items-center gap-2 text-xs">
+                        <label class="font-semibold text-slate-600">วันที่ยอดขาย:</label>
+                        <input type="date" id="sales-entry-date" value="2026-12-01" class="px-3 py-1.5 border border-slate-300 rounded-xl bg-slate-50 outline-none focus:border-ttbBlue">
+                    </div>
+                </div>
+
+                <!-- Sales Item Lines -->
+                <div class="space-y-3">
+                    ${state.salesDraftLines.map((line, idx) => {
+                        const prod = getProduct(line.product_code);
+                        return `
+                        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+                            <div class="flex justify-between items-center border-b border-slate-100 pb-2">
+                                <span class="text-xs font-bold text-ttbBlue">รายการที่ ${idx + 1}</span>
+                                ${state.salesDraftLines.length > 1 ? `
+                                    <button onclick="removeSalesDraftLine(${idx})" class="text-xs text-rose-500 hover:text-rose-700 font-semibold">
+                                        <i class="fa-solid fa-trash-can mr-1"></i> ลบบรรทัด
+                                    </button>
+                                ` : ''}
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 text-xs">
+                                <div class="sm:col-span-5">
+                                    <label class="block font-semibold text-slate-600 mb-1">ผลิตภัณฑ์</label>
+                                    <select onchange="updateDraftLine(${idx}, 'product_code', this.value)"
+                                        class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white outline-none focus:border-ttbBlue font-semibold">
+                                        ${visibleProducts.map(p => `<option value="${p.code}" ${p.code === line.product_code ? 'selected' : ''}>${p.name}</option>`).join('')}
+                                    </select>
+                                </div>
+                                <div class="sm:col-span-3">
+                                    <label class="block font-semibold text-slate-600 mb-1">จำนวน (${prod.unit})</label>
+                                    <input type="number" min="0" value="${line.qty}" oninput="updateDraftLine(${idx}, 'qty', this.value)"
+                                        class="w-full px-3 py-2 border border-slate-300 rounded-xl outline-none focus:border-ttbBlue text-center font-bold">
+                                </div>
+                                <div class="sm:col-span-4">
+                                    <label class="block font-semibold text-slate-600 mb-1">${prod.amountLabel || 'ยอดเงิน (บาท)'}</label>
+                                    <input type="number" min="0" value="${line.amount}" placeholder="0" oninput="updateDraftLine(${idx}, 'amount', this.value)"
+                                        class="w-full px-3 py-2 border border-slate-300 rounded-xl outline-none focus:border-ttbBlue text-right font-bold text-ttbBlue">
+                                </div>
+                            </div>
+
+                            <!-- 2 Independent Flags: Debt Consolidation & From Social -->
+                            <div class="flex flex-wrap gap-3 pt-1">
+                                ${prod.allow_debt_flag ? `
+                                    <label class="flex items-center gap-2 px-3 py-2 rounded-xl border cursor-pointer transition ${line.is_debt ? 'bg-blue-50 border-ttbBright text-ttbBright font-bold' : 'bg-slate-50 border-slate-200 text-slate-600'}">
+                                        <input type="checkbox" ${line.is_debt ? 'checked' : ''} onchange="updateDraftLine(${idx}, 'is_debt', this.checked)" class="w-4 h-4 accent-ttbBright rounded">
+                                        <span class="text-xs">เป็นยอดรวบหนี้ (Debt Expert)</span>
+                                    </label>
+                                ` : `
+                                    <span class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-100 text-[11px] text-slate-400">
+                                        ผลิตภัณฑ์นี้ไม่ร่วมรายการรวบหนี้
+                                    </span>
+                                `}
+
+                                ${user.is_social_member ? `
+                                    <label class="flex items-center gap-2 px-3 py-2 rounded-xl border cursor-pointer transition ${line.is_social ? 'bg-orange-50 border-ttbOrange text-ttbOrange font-bold' : 'bg-slate-50 border-slate-200 text-slate-600'}">
+                                        <input type="checkbox" ${line.is_social ? 'checked' : ''} onchange="updateDraftLine(${idx}, 'is_social', this.checked)" class="w-4 h-4 accent-ttbOrange rounded">
+                                        <span class="text-xs">ได้จาก Social Media</span>
+                                    </label>
+                                ` : ''}
+                            </div>
+
+                            <!-- Social Platform & Activity Link (Only if is_social checked) -->
+                            ${user.is_social_member && line.is_social ? `
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 rounded-xl bg-orange-50/60 border border-orange-200 text-xs">
+                                    <div>
+                                        <label class="block font-semibold text-ttbOrange mb-1">ช่องทางที่ได้ยอด *</label>
+                                        <select onchange="updateDraftLine(${idx}, 'platform', this.value)" class="w-full px-3 py-2 border border-orange-300 rounded-xl bg-white outline-none">
+                                            <option value="TikTok Live" ${line.platform==='TikTok Live'?'selected':''}>TikTok Live</option>
+                                            <option value="TikTok Clip" ${line.platform==='TikTok Clip'?'selected':''}>TikTok Clip</option>
+                                            <option value="Facebook" ${line.platform==='Facebook'?'selected':''}>Facebook</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block font-semibold text-slate-600 mb-1">ผูกกับ Live/Clip (ไม่บังคับ)</label>
+                                        <select onchange="updateDraftLine(${idx}, 'related_activity_id', this.value)" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white outline-none">
+                                            <option value="">-- ไม่ระบุกิจกรรม --</option>
+                                            ${myActs.map(a => `<option value="${a.id}" ${line.related_activity_id===a.id?'selected':''}>[${a.type}] ${a.topic} (${a.date})</option>`).join('')}
+                                        </select>
+                                    </div>
+                                </div>
+                            ` : ''}
+
+                            <div>
+                                <input type="text" value="${line.note || ''}" oninput="updateDraftLine(${idx}, 'note', this.value)"
+                                    placeholder="หมายเหตุสั้นๆ (ห้ามใส่ชื่อ/เบอร์โทรลูกค้า)"
+                                    class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs bg-slate-50 outline-none focus:border-ttbBlue">
+                            </div>
+                        </div>`;
+                    }).join('')}
+                </div>
+
+                <!-- Add Line Button -->
+                <button onclick="addSalesDraftLine()"
+                    class="w-full py-2.5 border-2 border-dashed border-ttbBright/50 text-ttbBright hover:bg-blue-50 rounded-2xl text-xs font-bold transition">
+                    <i class="fa-solid fa-plus mr-1"></i> เพิ่มบรรทัดผลิตภัณฑ์ (คีย์ผลิตภัณฑ์เดิมซ้ำเพื่อแยก Social/ปกติ ได้)
+                </button>
+
+                <!-- Pre-submit Summary Box (3 Totals) -->
+                <div class="bg-ttbBlue text-white p-5 rounded-2xl shadow-lg space-y-4">
+                    <div class="text-xs font-bold text-blue-200 uppercase tracking-wider">สรุปยอดก่อนกดส่ง (ตรวจสอบความถูกต้อง)</div>
+                    <div class="grid grid-cols-3 gap-3 text-center">
+                        <div class="bg-white/10 p-3 rounded-xl">
+                            <span class="text-[11px] text-blue-200 block">ยอดรวมทั้งหมด</span>
+                            <span id="draft-sum-total" class="text-base sm:text-lg font-bold">${formatTHB(sum.total)} ฿</span>
+                        </div>
+                        <div class="bg-white/10 p-3 rounded-xl">
+                            <span class="text-[11px] text-sky-200 block">ยอดรวบหนี้ (Debt)</span>
+                            <span id="draft-sum-debt" class="text-base sm:text-lg font-bold text-sky-300">${formatTHB(sum.debt)} ฿</span>
+                        </div>
+                        <div class="bg-white/10 p-3 rounded-xl">
+                            <span class="text-[11px] text-orange-200 block">ยอดจาก Social</span>
+                            <span id="draft-sum-social" class="text-base sm:text-lg font-bold text-orange-300">${user.is_social_member ? `${formatTHB(sum.social)} ฿` : '-'}</span>
+                        </div>
+                    </div>
+                    <button onclick="submitSalesForm()"
+                        class="w-full py-3 bg-ttbOrange hover:bg-orange-500 text-white font-bold text-sm rounded-xl shadow-md transition active:scale-[0.99]">
+                        <i class="fa-solid fa-paper-plane mr-1.5"></i> ยืนยันและส่งใบบันทึกยอดขาย
+                    </button>
+                </div>
+            </div>`;
+        }
+
+        function submitSalesForm() {
+            const user = getCurrentUser();
+            const validItems = state.salesDraftLines.filter(l => (Number(l.qty) > 0 || Number(l.amount) > 0));
+            if (validItems.length === 0) {
+                showToast('กรุณากรอกจำนวนหรือยอดเงินอย่างน้อย 1 รายการ', 'error');
+                return;
+            }
+            if (validItems.some(l => Number(l.qty) < 0 || Number(l.amount) < 0)) {
+                showToast('จำนวนและยอดเงินต้องไม่ติดลบ', 'error');
+                return;
+            }
+
+            const dateVal = document.getElementById('sales-entry-date')?.value || '2026-12-01';
+            const newId = `SE-202612-00${db.salesEntries.length + 1}`;
+            db.salesEntries.push({
+                entry_id: newId,
+                emp_id: user.emp_id,
+                branch_name: user.branch_name,
+                sales_date: dateVal,
+                period: '2026-12',
+                status: 'ส่งตรวจ',
+                review_note: '',
+                items: validItems.map(l => ({
+                    product_code: l.product_code,
+                    qty: Number(l.qty) || 0,
+                    amount: Number(l.amount) || 0,
+                    is_debt: Boolean(l.is_debt),
+                    is_social: user.is_social_member ? Boolean(l.is_social) : false,
+                    platform: (user.is_social_member && l.is_social) ? l.platform : '',
+                    related_activity_id: (user.is_social_member && l.is_social) ? (l.related_activity_id || '') : '',
+                    note: l.note || ''
+                }))
+            });
+
+            initSalesDraftLines();
+            showToast(`บันทึกใบยอดขาย ${newId} สำเร็จ! ส่งให้หัวหน้าทีมตรวจสอบแล้ว`, 'success');
+            switchTab('history');
+        }
+
+        // =========================================================================
+        // 6. VIEW: SALES HISTORY (Screen 4)
+        // =========================================================================
+        function renderSalesHistory(user) {
+            const myEntries = db.salesEntries.filter(e => e.emp_id === user.emp_id).slice().reverse();
+            return `
+            <div class="max-w-4xl mx-auto space-y-4 fade-in">
+                <div class="flex justify-between items-center">
+                    <h2 class="text-base font-bold text-ttbBlue"><i class="fa-solid fa-clock-rotate-left text-ttbOrange mr-1.5"></i> ประวัติการบันทึกยอดของฉัน (${myEntries.length} ใบ)</h2>
+                    <button onclick="switchTab('sales')" class="px-3.5 py-2 bg-ttbOrange text-white rounded-xl text-xs font-bold shadow">
+                        <i class="fa-solid fa-plus mr-1"></i> บันทึกยอดเพิ่ม
+                    </button>
+                </div>
+
+                ${myEntries.length === 0 ? `
+                    <div class="bg-white p-10 rounded-2xl border border-slate-200 text-center text-slate-400 text-sm">ยังไม่มีประวัติการบันทึกยอด</div>
+                ` : myEntries.map(entry => {
+                    const sum = entry.items.reduce((s, i) => s + (Number(i.amount) || 0), 0);
+                    const badgeClass = entry.status === 'ผ่าน' ? 'bg-emerald-100 text-emerald-700'
+                        : entry.status === 'ส่งกลับ' ? 'bg-rose-100 text-rose-700'
+                        : 'bg-amber-100 text-amber-700';
+                    return `
+                    <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+                        <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-100 pb-2.5">
+                            <div>
+                                <span class="font-bold text-sm text-ttbBlue">${entry.entry_id}</span>
+                                <span class="text-xs text-slate-400 ml-2">วันที่ ${entry.sales_date} · ${entry.branch_name}</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="font-bold text-sm text-ttbBlue">${formatTHB(sum)} ฿</span>
+                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${badgeClass}">${entry.status}</span>
+                            </div>
+                        </div>
+                        ${entry.review_note ? `
+                            <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700">
+                                <strong>เหตุผลที่ส่งกลับ:</strong> ${entry.review_note}
+                            </div>
+                        ` : ''}
+                        <div class="space-y-1.5 text-xs">
+                            ${entry.items.map(item => {
+                                const prod = getProduct(item.product_code);
+                                return `
+                                <div class="flex flex-wrap justify-between items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        <span class="font-bold text-slate-800">${prod.name}</span>
+                                        <span class="text-slate-500">(${item.qty} ${prod.unit})</span>
+                                        ${item.is_debt ? `<span class="px-2 py-0.5 rounded bg-blue-100 text-ttbBright text-[10px] font-bold">รวบหนี้</span>` : ''}
+                                        ${item.is_social ? `<span class="px-2 py-0.5 rounded bg-orange-100 text-ttbOrange text-[10px] font-bold">Social: ${item.platform}</span>` : ''}
+                                    </div>
+                                    <span class="font-bold text-ttbBlue">${formatTHB(item.amount)} ฿</span>
+                                </div>`;
+                            }).join('')}
+                        </div>
+                    </div>`;
+                }).join('')}
+            </div>`;
+        }
+
+        // =========================================================================
+        // 7. VIEW: PROFILE & SOCIAL CLUB ENROLLMENT (Screen 5)
+        // =========================================================================
+        function renderProfilePage(user) {
+            return `
+            <div class="max-w-xl mx-auto bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-5 fade-in">
+                <div class="flex items-center gap-4">
+                    <img src="${user.avatar}" class="w-16 h-16 rounded-2xl object-cover border-2 border-ttbBlue shadow">
+                    <div>
+                        <h2 class="font-bold text-base text-ttbBlue">${user.full_name}</h2>
+                        <p class="text-xs text-slate-500">รหัสพนักงาน: ${user.emp_id} · ${user.position_code} (${user.position_th})</p>
+                        <p class="text-xs text-slate-500">${user.branch_name} · ${user.region_zone || user.zone}</p>
+                    </div>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-orange-50 border border-orange-200 space-y-2.5">
+                    <div class="font-bold text-sm text-ttbBlue flex items-center gap-2">
+                        <i class="fa-solid fa-star text-ttbOrange"></i> สถานะ Social Media Club
+                    </div>
+                    <p class="text-xs text-slate-600">
+                        ${user.is_social_member
+                            ? 'คุณเป็นสมาชิก Social Media Club แล้ว สามารถใช้งานการ์ดสมาชิก ตาราง Live และติ๊กยอดจาก Social ได้'
+                            : 'ขณะนี้คุณใช้งานในโหมดพนักงานขายทั่วไป หากต้องการเข้าร่วม Social Media Club เพื่อรับการ์ดสมาชิกและร่วมกิจกรรม สามารถสมัครเพิ่มเติมได้ทันที'}
+                    </p>
+                    ${!user.is_social_member ? `
+                        <button onclick="openRegisterModal(true)" class="px-4 py-2 bg-ttbOrange hover:bg-orange-500 text-white rounded-xl text-xs font-bold shadow">
+                            <i class="fa-solid fa-user-plus mr-1"></i> สมัครเข้าร่วม Social Media Club
+                        </button>
+                    ` : ''}
+                </div>
+            </div>`;
+        }
+
+        function handleCardPhotoUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const user = getCurrentUser();
+                user.avatar = e.target.result;
+                renderApp();
+                showToast('อัปเดตรูปโปรไฟล์บนการ์ดเรียบร้อย!', 'success');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // =========================================================================
+        // 8. VIEW: EXACT 16:9 SOCIAL MEMBER CARD & CHANNEL EDIT (v1 + v2)
+        // =========================================================================
+        function buildSocialCardHTML(emp, showSalesAmount = false, showFooterStrip = true) {
+            const prog = getActivateProgress(emp.emp_id);
+            const nextLive = db.socialActivities.find(a => a.emp_id === emp.emp_id && a.type === 'Live' && a.status === 'วางแผน');
+            const empEntries = db.salesEntries.filter(e => e.emp_id === emp.emp_id);
+            const stats = calcSalesStats(empEntries);
+            const hasCustomBg = Boolean(state.customCardBg);
+            const regionText = emp.region_zone || `${emp.branch_name} ${emp.zone || ''}`;
+
+            return `
+            <div class="space-y-2.5">
+                <!-- EXACT 16:9 DIGITAL MEMBER CARD -->
+                <div class="member-card-wrapper">
+                    <div class="member-card ${hasCustomBg ? 'has-custom-bg' : ''}"
+                         style="${hasCustomBg ? `--custom-card-bg: url('${state.customCardBg}')` : ''}">
+
+                        ${!hasCustomBg ? `
+                            <!-- Sparkles -->
+                            <div class="mc-sparkles"></div>
+
+                            <!-- Outer Floating Decorative Icons -->
+                            <div class="mc-deco bg-rose-500 text-white" style="top: 2.5%; right: 6.5%; width: 5.2cqi; height: 5.2cqi; font-size: 2.4cqi;">
+                                <i class="fa-solid fa-heart"></i>
+                            </div>
+                            <div class="mc-deco bg-ttbBlue text-white border-2 border-white/80" style="top: 11%; right: 1.5%; width: 7.2cqi; height: 7.2cqi; font-size: 3.4cqi;">
+                                <i class="fa-solid fa-thumbs-up"></i>
+                            </div>
+                            <div class="mc-deco bg-rose-500 text-white" style="bottom: 14%; left: 1.5%; width: 4.6cqi; height: 4.6cqi; font-size: 2.1cqi;">
+                                <i class="fa-solid fa-heart"></i>
+                            </div>
+                            <div class="mc-deco bg-blue-600 text-white border-2 border-white/80" style="bottom: 4%; left: 3%; width: 5.8cqi; height: 5.8cqi; font-size: 2.6cqi;">
+                                <i class="fa-solid fa-thumbs-up"></i>
+                            </div>
+
+                            <!-- Inner Frosted Glass Frame -->
+                            <div class="mc-glass-frame">
+                                <!-- Top White Header Strip -->
+                                <div class="mc-header">
+                                    <div style="font-size: 5.4cqi; font-weight: 800; letter-spacing: -0.04em; line-height: 1;">
+                                        <span style="color: #0066FF;">t</span><span style="color: #F68B1F;">t</span><span style="color: #002D63;">b</span>
+                                    </div>
+                                    <div style="width: 1px; height: 55%; background: #CBD5E1;"></div>
+                                    <div style="font-size: 3.4cqi; font-weight: 700; color: #002D63; white-space: nowrap;">
+                                        Social Media Club Member Card
+                                    </div>
+                                    <i class="fa-solid fa-star" style="color: #FACC15; font-size: 3.4cqi;"></i>
+                                </div>
+                                <!-- Horizontal Accent Bar -->
+                                <div class="mc-accent-bar"></div>
+                            </div>
+                        ` : ''}
+
+                        <!-- Profile Image (top: 32%, left: 6.8%, width: 20.5%, height: 46%) -->
+                        <img src="${emp.avatar}" alt="${emp.full_name}" class="mc-profile-img">
+
+                        <!-- Certified Badge Overlay -->
+                        <div class="mc-certified-badge">
+                            <div style="font-size: 1.25cqi; font-weight: 700; color: #FDBA74;">★ CERTIFIED ★</div>
+                            <div style="font-size: 1.15cqi; font-weight: 600; color: #FFFFFF;">Social Media 2026</div>
+                        </div>
+
+                        <!-- Name & Thai Position -->
+                        <div class="mc-name">${emp.card_display_name || emp.full_name}</div>
+                        <div class="mc-position">${emp.position_th || emp.position_code}</div>
+
+                        ${!hasCustomBg ? `<div class="mc-divider"></div>` : ''}
+
+                        <!-- 4 Info Rows -->
+                        <div class="mc-info-row" style="top: 48.8%;">
+                            <i class="fa-solid fa-user-check" style="width: 2.2cqi; color: #002D63;"></i>
+                            <span>รหัสพนักงาน :</span>
+                            <span style="font-weight: 600;">${emp.emp_id}</span>
+                        </div>
+                        <div class="mc-info-row" style="top: 53.0%;">
+                            <i class="fa-solid fa-id-card" style="width: 2.2cqi; color: #002D63;"></i>
+                            <span>Member ID :</span>
+                            <span style="font-weight: 600;">${emp.member_id || '-'}</span>
+                        </div>
+                        <div class="mc-info-row" style="top: 57.2%;">
+                            <i class="fa-solid fa-location-dot" style="width: 2.2cqi; color: #002D63;"></i>
+                            <span>สำนักงานเขต :</span>
+                            <span style="font-weight: 600;">${regionText}</span>
+                        </div>
+                        <div class="mc-info-row" style="top: 61.4%;">
+                            <i class="fa-regular fa-calendar-check" style="width: 2.2cqi; color: #002D63;"></i>
+                            <span>วัน-เดือน-ปี หมดอายุ :</span>
+                            <span style="font-weight: 600;">1 มกราคม 2569 - 31 ธันวาคม 2569</span>
+                        </div>
+
+                        <!-- Dark Navy Ribbon Bar -->
+                        ${!hasCustomBg ? `<div class="mc-ribbon">Authorized Social Channels</div>` : ''}
+
+                        <!-- Bottom Social Channel Capsules -->
+                        <div class="mc-social-grid">
+                            <div class="mc-social-pill">
+                                <div style="width: 4.8cqi; height: 4.8cqi; border-radius: 999px; background: #1877F2; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 2.8cqi; shrink: 0;">
+                                    <i class="fa-brands fa-facebook-f"></i>
+                                </div>
+                                <div style="min-width: 0; line-height: 1.15;">
+                                    <div style="font-size: 1.35cqi; color: #475569; font-weight: 600;">ชื่อช่อง Facebook</div>
+                                    <div style="font-size: 1.8cqi; color: #003366; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${emp.fb_channel || '-'}</div>
+                                </div>
+                            </div>
+                            <div class="mc-social-pill">
+                                <div style="width: 4.8cqi; height: 4.8cqi; border-radius: 999px; background: #0F172A; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 2.6cqi; shrink: 0;">
+                                    <i class="fa-brands fa-tiktok"></i>
+                                </div>
+                                <div style="min-width: 0; line-height: 1.15;">
+                                    <div style="font-size: 1.35cqi; color: #475569; font-weight: 600;">ชื่อช่อง TikTok</div>
+                                    <div style="font-size: 1.8cqi; color: #003366; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${emp.tiktok_channel || '-'}</div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- COMPACT CARD FOOTER STRIP (v2 Status, Activity, Next Live & Privacy-Controlled Sales) -->
+                ${showFooterStrip ? `
+                <div class="bg-white rounded-xl border border-slate-200 p-3 shadow-sm space-y-2 text-xs">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${prog.isActivated ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">
+                            ${prog.isActivated ? '● Active เดือนนี้' : '○ รอทำกิจกรรมครบเกณฑ์'}
+                        </span>
+                        <span class="text-[11px] font-semibold text-ttbBlue">
+                            Post ${prog.post} · Clip ${prog.clip} · Live ${prog.live}
+                        </span>
+                    </div>
+
+                    <p class="text-[11px] text-slate-600 italic truncate">"${emp.card_tagline || 'ที่ปรึกษาทางการเงินและสินเชื่อ ttb'}"</p>
+
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-slate-100 text-[11px]">
+                        <span class="text-slate-500">
+                            <i class="fa-solid fa-broadcast-tower text-rose-500 mr-1"></i>
+                            Live ถัดไป: <strong class="text-slate-700">${nextLive ? `${nextLive.date} (${nextLive.time})` : 'ยังไม่มีนัดหมาย'}</strong>
+                        </span>
+
+                        ${showSalesAmount ? `
+                            <span class="px-2.5 py-0.5 rounded-lg bg-orange-50 border border-orange-200 text-ttbOrange font-bold">
+                                ยอด Social: ${formatTHB(stats.socialTotal)} ฿
+                            </span>
+                        ` : `
+                            <span class="text-[10px] text-slate-400 flex items-center gap-1">
+                                <i class="fa-solid fa-lock"></i> ยอดขายแสดงเฉพาะเจ้าของและหัวหน้า
+                            </span>
+                        `}
+                    </div>
+                </div>
+                ` : ''}
+            </div>`;
+        }
+
+        function renderMySocialCard(user) {
+            const prog = getActivateProgress(user.emp_id);
+            const c = db.activateCriteria;
+            return `
+            <div class="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 fade-in">
+                <!-- Left: Large 16:9 Member Card + Activate Progress -->
+                <div class="lg:col-span-7 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h2 class="text-base font-bold text-ttbBlue"><i class="fa-solid fa-id-card text-ttbOrange mr-1.5"></i> การ์ด Social Media ของฉัน (16:9 Template)</h2>
+                        <div class="flex items-center gap-2">
+                            <label class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold cursor-pointer transition">
+                                <i class="fa-solid fa-image mr-1 text-ttbBlue"></i> ทดสอบใส่รูปพื้นหลังเอง (BG.jpg)
+                                <input type="file" accept="image/*" onchange="handleCustomCardBgUpload(event)" class="hidden">
+                            </label>
+                            ${state.customCardBg ? `
+                                <button onclick="state.customCardBg=null; renderApp(); showToast('กลับไปใช้พื้นหลังเริ่มต้นแล้ว','info')" class="px-2.5 py-1.5 rounded-xl bg-rose-50 text-rose-600 text-[11px] font-bold">รีเซ็ต BG</button>
+                            ` : ''}
+                        </div>
+                    </div>
+
+                    <div class="max-w-[560px] mx-auto lg:mx-0">
+                        ${buildSocialCardHTML(user, true, true)}
+                    </div>
+
+                    <!-- Monthly Activate Progress Summary -->
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+                        <div class="text-xs">
+                            <div class="font-bold text-ttbBlue">สถานะ Activate ประจำเดือน ${db.currentMonthLabel}</div>
+                            <div class="text-slate-500 mt-0.5">เกณฑ์ผ่าน: Post ${c.min_post} · Clip ${c.min_clip} · Live ${c.min_live} (ปิดรอบ ${c.submit_deadline})</div>
+                        </div>
+                        <button onclick="showToast('พร้อมบันทึกภาพการ์ดสมาชิก (Demo Preview)', 'success')"
+                            class="px-4 py-2 bg-ttbOrange hover:bg-orange-500 text-white rounded-xl text-xs font-bold shadow">
+                            <i class="fa-solid fa-download mr-1"></i> ดาวน์โหลดการ์ด
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right: Real-time Edit Panel -->
+                <div class="lg:col-span-5 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4 h-fit">
+                    <h3 class="font-bold text-sm text-ttbBlue border-b border-slate-100 pb-2.5"><i class="fa-solid fa-pen-to-square text-ttbOrange mr-1.5"></i> แก้ไขข้อมูลการ์ด (อัปเดตบนบัตรทันที)</h3>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">อัปโหลดรูปโปรไฟล์ใหม่</label>
+                        <input type="file" accept="image/*" onchange="handleCardPhotoUpload(event)"
+                            class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-ttbBlue hover:file:bg-blue-100 cursor-pointer">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">ชื่อที่แสดงบนการ์ด</label>
+                        <input type="text" id="edit-card-name" value="${user.card_display_name || user.full_name}"
+                            oninput="liveUpdateCardField('card_display_name', this.value)"
+                            class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs sm:text-sm outline-none focus:border-ttbBlue">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">ชื่อช่อง Facebook</label>
+                        <input type="text" id="edit-card-fb" value="${user.fb_channel || ''}"
+                            oninput="liveUpdateCardField('fb_channel', this.value)"
+                            class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs sm:text-sm outline-none focus:border-ttbBlue">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">ชื่อช่อง TikTok</label>
+                        <input type="text" id="edit-card-tiktok" value="${user.tiktok_channel || ''}"
+                            oninput="liveUpdateCardField('tiktok_channel', this.value)"
+                            class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs sm:text-sm outline-none focus:border-ttbBlue">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">คำแนะนำตัวสั้นๆ (Tagline)</label>
+                        <input type="text" id="edit-card-tagline" value="${user.card_tagline || ''}"
+                            class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs sm:text-sm outline-none focus:border-ttbBlue">
+                    </div>
+
+                    <label class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+                        <span class="text-xs font-semibold text-slate-700">ยินยอมให้แสดงการ์ดของฉันใน Gallery</span>
+                        <input type="checkbox" id="edit-card-visible" ${user.card_visible ? 'checked' : ''} class="w-4 h-4 accent-ttbOrange rounded">
+                    </label>
+
+                    <button onclick="saveMySocialCard()" class="w-full py-2.5 bg-ttbBlue hover:bg-ttbBright text-white font-bold text-xs sm:text-sm rounded-xl shadow transition">
+                        <i class="fa-solid fa-floppy-disk mr-1"></i> บันทึกข้อมูล Social Media
+                    </button>
+                </div>
+            </div>`;
+        }
+
+        function liveUpdateCardField(field, val) {
+            const user = getCurrentUser();
+            user[field] = val;
+            // Re-render only the card text smoothly on save or direct DOM update
+            const nameEl = document.querySelector('.mc-name');
+            const pills = document.querySelectorAll('.mc-social-pill');
+            if (field === 'card_display_name' && nameEl) nameEl.innerText = val || user.full_name;
+            if (field === 'fb_channel' && pills[0]) pills[0].querySelectorAll('div > div')[1].innerText = val || '-';
+            if (field === 'tiktok_channel' && pills[1]) pills[1].querySelectorAll('div > div')[1].innerText = val || '-';
+        }
+
+        function handleCustomCardBgUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                state.customCardBg = e.target.result;
+                renderApp();
+                showToast('แสดงผลรูปพื้นหลัง Member card BG ของคุณบนการ์ดเรียบร้อย!', 'success');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function saveMySocialCard() {
+            const user = getCurrentUser();
+            user.card_display_name = document.getElementById('edit-card-name').value.trim();
+            user.card_tagline = document.getElementById('edit-card-tagline').value.trim();
+            user.fb_channel = document.getElementById('edit-card-fb').value.trim();
+            user.tiktok_channel = document.getElementById('edit-card-tiktok').value.trim();
+            user.card_visible = document.getElementById('edit-card-visible').checked;
+            renderApp();
+            showToast('บันทึกข้อมูลการ์ด Social Media สำเร็จ!', 'success');
+        }
+
+        // =========================================================================
+        // 9. VIEW: LIVE SCHEDULE & ACTIVITIES (Flow 3 & 4)
+        // =========================================================================
+        function renderActivitiesPage(user) {
+            const prog = getActivateProgress(user.emp_id);
+            const c = db.activateCriteria;
+            const plannedLives = db.socialActivities.filter(a => a.emp_id === user.emp_id && a.type === 'Live' && a.status === 'วางแผน');
+            const myActs = db.socialActivities.filter(a => a.emp_id === user.emp_id);
+
+            return `
+            <div class="max-w-4xl mx-auto space-y-5 fade-in">
+                <!-- Activate Progress Banner -->
+                <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap justify-between items-center gap-4">
+                    <div>
+                        <h2 class="text-base font-bold text-ttbBlue">ตาราง Live & บันทึกกิจกรรม Activate (${db.currentMonthLabel})</h2>
+                        <p class="text-xs text-slate-500">เกณฑ์เดือนนี้: Post ${c.min_post} · Clip ${c.min_clip} · Live ${c.min_live} (ย้อนหลังได้ไม่เกิน ${c.backdate_limit_days} วัน)</p>
+                    </div>
+                    <div class="flex items-center gap-2 text-xs font-bold">
+                        <span class="px-3 py-1.5 rounded-xl bg-slate-100 text-ttbBlue">Post ${prog.post}/${c.min_post}</span>
+                        <span class="px-3 py-1.5 rounded-xl bg-slate-100 text-ttbBlue">Clip ${prog.clip}/${c.min_clip}</span>
+                        <span class="px-3 py-1.5 rounded-xl bg-slate-100 text-ttbBlue">Live ${prog.live}/${c.min_live}</span>
+                    </div>
+                </div>
+
+                <!-- Planned Lives (Quick Action: Mark as Live Done) -->
+                <div class="bg-white p-5 rounded-2xl border border-rose-200 shadow-sm space-y-3">
+                    <h3 class="font-bold text-sm text-rose-600"><i class="fa-solid fa-calendar-check mr-1.5"></i> ตาราง Live ที่วางแผนไว้ (ไม่ต้องกรอกซ้ำ กด "Live แล้ว" ได้เลย)</h3>
+                    ${plannedLives.length === 0 ? `<p class="text-xs text-slate-400">ไม่มีรายการ Live ที่รอทำ</p>` : plannedLives.map(live => `
+                        <div class="p-3.5 rounded-xl bg-rose-50/60 border border-rose-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <div class="font-bold text-sm text-slate-800">${live.topic}</div>
+                                <div class="text-xs text-slate-600 mt-0.5">${live.date} เวลา ${live.time} น. · ช่องทาง ${live.platform}</div>
+                            </div>
+                            <div class="flex gap-2">
+                                <button onclick="promptMarkLiveDone('${live.id}')" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold shadow">
+                                    <i class="fa-solid fa-check mr-1"></i> Live แล้ว (แนบลิงก์)
+                                </button>
+                                <button onclick="cancelPlannedLive('${live.id}')" class="px-3 py-1.5 bg-white border border-slate-300 hover:bg-slate-100 text-slate-600 rounded-lg text-xs font-semibold">
+                                    ยกเลิก
+                                </button>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+
+                <!-- Add New Activity Form (With Backdate Detection) -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                    <h3 class="font-bold text-sm text-ttbBlue"><i class="fa-solid fa-plus-circle text-ttbOrange mr-1.5"></i> บันทึกกิจกรรมใหม่ / ลงตาราง Live ล่วงหน้า</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                        <div>
+                            <label class="block font-semibold text-slate-600 mb-1">ประเภทกิจกรรม</label>
+                            <select id="act-type" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white outline-none">
+                                <option value="Post">Post (โพสต์)</option>
+                                <option value="Clip">Clip (คลิปสั้น)</option>
+                                <option value="Live">Live (ไลฟ์สด)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block font-semibold text-slate-600 mb-1">แพลตฟอร์ม</label>
+                            <select id="act-platform" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white outline-none">
+                                <option value="TikTok">TikTok</option>
+                                <option value="Facebook">Facebook</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block font-semibold text-slate-600 mb-1">วันที่ทำกิจกรรม / วัน Live</label>
+                            <input type="date" id="act-date" value="2026-12-01" onchange="checkBackdateWarning()"
+                                class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white outline-none">
+                        </div>
+                    </div>
+
+                    <!-- Automatic Backdate Warning -->
+                    <div id="backdate-warning-box" class="hidden p-3.5 rounded-xl bg-amber-50 border border-amber-300 space-y-2">
+                        <div class="text-xs font-bold text-amber-800 flex items-center gap-1.5">
+                            <i class="fa-solid fa-triangle-exclamation text-amber-600"></i>
+                            ระบบตรวจพบ: บันทึกย้อนหลังเกิน ${c.backdate_limit_days} วัน (is_backdated = true)
+                        </div>
+                        <input type="text" id="act-backdate-reason" placeholder="กรุณาระบุเหตุผลที่บันทึกย้อนหลัง (จำเป็นสำหรับให้หัวหน้าอนุมัติ) *"
+                            class="w-full px-3 py-2 border border-amber-300 rounded-lg text-xs bg-white outline-none">
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                        <div>
+                            <label class="block font-semibold text-slate-600 mb-1">หัวข้อ / ผลิตภัณฑ์ที่พูดถึง *</label>
+                            <input type="text" id="act-topic" placeholder="เช่น แนะนำโปรรีไฟแนนซ์บ้าน ธ.ค." class="w-full px-3 py-2 border border-slate-300 rounded-xl outline-none">
+                        </div>
+                        <div>
+                            <label class="block font-semibold text-slate-600 mb-1">ลิงก์หลักฐาน (เว้นว่างได้หากลงตาราง Live ล่วงหน้า)</label>
+                            <input type="text" id="act-link" placeholder="https://..." class="w-full px-3 py-2 border border-slate-300 rounded-xl outline-none">
+                        </div>
+                    </div>
+
+                    <button onclick="saveNewActivity()" class="px-5 py-2.5 bg-ttbBlue hover:bg-ttbBright text-white font-bold text-xs rounded-xl shadow transition">
+                        บันทึกกิจกรรม
+                    </button>
+                </div>
+
+                <!-- Activity History List -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-2.5">
+                    <h3 class="font-bold text-sm text-ttbBlue">ประวัติกิจกรรมเดือนนี้</h3>
+                    ${myActs.slice().reverse().map(a => `
+                        <div class="flex flex-wrap justify-between items-center gap-2 p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs">
+                            <div>
+                                <span class="px-2 py-0.5 rounded font-bold text-[10px] mr-1.5 ${a.type==='Live'?'bg-rose-100 text-rose-700':a.type==='Clip'?'bg-purple-100 text-purple-700':'bg-blue-100 text-ttbBright'}">${a.type}</span>
+                                <span class="font-bold text-slate-800">${a.topic}</span>
+                                <span class="text-slate-400 ml-1">(${a.date} · ${a.platform})</span>
+                                ${a.is_backdated ? `<span class="ml-1.5 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">ย้อนหลัง</span>` : ''}
+                            </div>
+                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${a.review_status==='ผ่าน'?'bg-emerald-100 text-emerald-700':a.review_status==='ส่งตรวจ'?'bg-amber-100 text-amber-700':'bg-slate-200 text-slate-600'}">
+                                ${a.status} · ${a.review_status}
+                            </span>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>`;
+        }
+
+        function checkBackdateWarning() {
+            const picked = document.getElementById('act-date').value;
+            if (!picked) return;
+            const today = new Date('2026-12-01');
+            const selected = new Date(picked);
+            const diffDays = Math.floor((today - selected) / (1000 * 60 * 60 * 24));
+            const box = document.getElementById('backdate-warning-box');
+            if (diffDays > db.activateCriteria.backdate_limit_days) {
+                box.classList.remove('hidden');
+            } else {
+                box.classList.add('hidden');
+            }
+        }
+
+        function saveNewActivity() {
+            const user = getCurrentUser();
+            const type = document.getElementById('act-type').value;
+            const platform = document.getElementById('act-platform').value;
+            const date = document.getElementById('act-date').value;
+            const topic = document.getElementById('act-topic').value.trim();
+            const link = document.getElementById('act-link').value.trim();
+
+            if (!topic) { showToast('กรุณาระบุหัวข้อกิจกรรม', 'error'); return; }
+
+            const today = new Date('2026-12-01');
+            const selected = new Date(date);
+            const diffDays = Math.floor((today - selected) / (1000 * 60 * 60 * 24));
+            const isBackdated = diffDays > db.activateCriteria.backdate_limit_days;
+            const reason = document.getElementById('act-backdate-reason').value.trim();
+
+            if (isBackdated && !reason) {
+                showToast('กรุณาระบุเหตุผลที่บันทึกย้อนหลัง', 'error');
+                return;
+            }
+
+            const isPlanned = (type === 'Live' && selected > today);
+            db.socialActivities.push({
+                id: `ACT-${db.socialActivities.length + 10}`,
+                emp_id: user.emp_id,
+                type, date, time: '19:00', platform, topic, link,
+                status: isPlanned ? 'วางแผน' : 'ทำแล้ว',
+                review_status: isPlanned ? 'ร่าง' : 'ส่งตรวจ',
+                is_backdated: isBackdated,
+                backdate_reason: reason
+            });
+
+            showToast(isPlanned ? 'ลงตาราง Live ล่วงหน้าเรียบร้อย!' : 'บันทึกกิจกรรมเรียบร้อย! ส่งให้หัวหน้าทีมตรวจแล้ว', 'success');
+            renderApp();
+        }
+
+        function promptMarkLiveDone(actId) {
+            openActionModal(
+                'ยืนยันการ Live เสร็จสิ้น',
+                'แนบลิงก์หลักฐานการ Live เพื่อส่งตรวจและนับเข้าเกณฑ์ Activate เดือนนี้',
+                'https://tiktok.com/@channel/live/...',
+                (val) => {
+                    const act = db.socialActivities.find(a => a.id === actId);
+                    if (act) {
+                        act.status = 'ทำแล้ว';
+                        act.review_status = 'ผ่าน';
+                        act.link = val || 'https://tiktok.com/live/verified';
+                        showToast('อัปเดตสถานะ Live แล้ว และนับเข้า Activate เรียบร้อย!', 'success');
+                        renderApp();
+                    }
+                }
+            );
+        }
+
+        function cancelPlannedLive(actId) {
+            const act = db.socialActivities.find(a => a.id === actId);
+            if (act) {
+                act.status = 'ยกเลิก';
+                showToast('ยกเลิกตาราง Live เรียบร้อย', 'info');
+                renderApp();
+            }
+        }
+
+        // =========================================================================
+        // 10. VIEW: GALLERY & LIVE CALENDAR (Section 6)
+        // =========================================================================
+        function renderGalleryPage(user) {
+            const canSeeSalesOnOthers = (state.persona === 'clsm' || state.persona === 'admin');
+            let socialMembers = db.employees.filter(e => e.is_social_member && e.role !== 'project_admin' && e.card_visible !== false);
+
+            // CLSM sees team members
+            if (state.persona === 'clsm') {
+                socialMembers = socialMembers.filter(e => e.supervisor_emp_id === user.emp_id || e.emp_id === user.emp_id);
+            }
+
+            // Apply Filters
+            if (state.galleryFilters.search) {
+                const q = state.galleryFilters.search.toLowerCase();
+                socialMembers = socialMembers.filter(e =>
+                    (e.full_name || '').toLowerCase().includes(q) ||
+                    (e.emp_id || '').includes(q) ||
+                    (e.fb_channel || '').toLowerCase().includes(q) ||
+                    (e.tiktok_channel || '').toLowerCase().includes(q)
+                );
+            }
+            if (state.galleryFilters.region !== 'ALL') {
+                socialMembers = socialMembers.filter(e => (e.region_zone || '').includes(state.galleryFilters.region));
+            }
+            if (state.galleryFilters.position !== 'ALL') {
+                socialMembers = socialMembers.filter(e => e.position_code === state.galleryFilters.position);
+            }
+            if (state.galleryFilters.status !== 'ALL') {
+                socialMembers = socialMembers.filter(e => {
+                    const active = getActivateProgress(e.emp_id).isActivated;
+                    return state.galleryFilters.status === 'ACTIVE' ? active : !active;
+                });
+            }
+
+            const upcomingLives = db.socialActivities.filter(a => a.type === 'Live' && a.status === 'วางแผน');
+
+            return `
+            <div class="space-y-4 fade-in">
+                <div class="flex flex-wrap justify-between items-center gap-3">
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-ttbBlue">Gallery การ์ด Social & ปฏิทิน Live รวม</h2>
+                        <p class="text-xs text-slate-500">
+                            ${canSeeSalesOnOthers
+                                ? 'สิทธิ์หัวหน้า/แอดมิน: แสดงยอดขายจาก Social บนการ์ดของสมาชิกได้'
+                                : 'สิทธิ์พนักงาน: ซ่อนยอดเงินบนการ์ดเพื่อนร่วมงาน (ดูช่องทางและเข้าไปเชียร์ Live กันได้)'}
+                        </p>
+                    </div>
+                    <div class="flex bg-white p-1 rounded-xl border border-slate-200 shadow-sm text-xs font-semibold">
+                        <button onclick="state.galleryTab='cards'; renderApp()" class="px-3.5 py-1.5 rounded-lg ${state.galleryTab==='cards'?'bg-ttbBlue text-white':'text-slate-500'}">
+                            <i class="fa-solid fa-id-card mr-1"></i> Gallery การ์ด (${socialMembers.length})
+                        </button>
+                        <button onclick="state.galleryTab='live_calendar'; renderApp()" class="px-3.5 py-1.5 rounded-lg ${state.galleryTab==='live_calendar'?'bg-rose-500 text-white':'text-slate-500'}">
+                            <i class="fa-solid fa-broadcast-tower mr-1"></i> ปฏิทิน Live รวม (${upcomingLives.length})
+                        </button>
+                    </div>
+                </div>
+
+                ${state.galleryTab === 'cards' ? `
+                    <!-- Filters -->
+                    <div class="bg-white p-3.5 rounded-2xl border border-slate-200 flex flex-wrap gap-2 text-xs">
+                        <input type="text" value="${state.galleryFilters.search}" oninput="state.galleryFilters.search=this.value; renderApp()"
+                            placeholder="ค้นหาชื่อ, รหัส, ชื่อช่อง..."
+                            class="flex-1 min-w-[160px] px-3 py-1.5 border border-slate-200 rounded-xl bg-slate-50 outline-none focus:border-ttbBlue">
+                        <select onchange="state.galleryFilters.region=this.value; renderApp()" class="px-3 py-1.5 border border-slate-200 rounded-xl bg-slate-50 outline-none">
+                            <option value="ALL">ทุกภาค/เขต (RH)</option>
+                            <option value="RH 1" ${state.galleryFilters.region==='RH 1'?'selected':''}>RH 1 (กรุงเทพฯ/ปริมณฑล)</option>
+                            <option value="RH 2" ${state.galleryFilters.region==='RH 2'?'selected':''}>RH 2 (ชลบุรี)</option>
+                            <option value="RH 3" ${state.galleryFilters.region==='RH 3'?'selected':''}>RH 3 (นครสวรรค์)</option>
+                        </select>
+                        <select onchange="state.galleryFilters.position=this.value; renderApp()" class="px-3 py-1.5 border border-slate-200 rounded-xl bg-slate-50 outline-none">
+                            <option value="ALL">ทุกตำแหน่ง</option>
+                            <option value="CLSA" ${state.galleryFilters.position==='CLSA'?'selected':''}>CLSA</option>
+                            <option value="CFSA" ${state.galleryFilters.position==='CFSA'?'selected':''}>CFSA</option>
+                            <option value="AUTO" ${state.galleryFilters.position==='AUTO'?'selected':''}>AUTO</option>
+                            <option value="CLSM" ${state.galleryFilters.position==='CLSM'?'selected':''}>CLSM</option>
+                        </select>
+                        <select onchange="state.galleryFilters.status=this.value; renderApp()" class="px-3 py-1.5 border border-slate-200 rounded-xl bg-slate-50 outline-none">
+                            <option value="ALL">ทุกสถานะ Active</option>
+                            <option value="ACTIVE" ${state.galleryFilters.status==='ACTIVE'?'selected':''}>Active เดือนนี้</option>
+                            <option value="INACTIVE" ${state.galleryFilters.status==='INACTIVE'?'selected':''}>ยังไม่ครบเกณฑ์</option>
+                        </select>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                        ${socialMembers.map(emp => buildSocialCardHTML(emp, canSeeSalesOnOthers || emp.emp_id === user.emp_id, true)).join('')}
+                    </div>
+                ` : `
+                    <!-- Shared Live Calendar -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        ${upcomingLives.map(live => {
+                            const emp = db.employees.find(e => e.emp_id === live.emp_id) || {};
+                            return `
+                            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between gap-3">
+                                <div class="flex items-center gap-3">
+                                    <img src="${emp.avatar}" class="w-12 h-12 rounded-xl object-cover border border-slate-200">
+                                    <div>
+                                        <span class="px-2 py-0.5 rounded bg-rose-100 text-rose-600 text-[10px] font-bold">${live.date} · ${live.time} น. (${live.platform})</span>
+                                        <h4 class="font-bold text-sm text-ttbBlue mt-0.5">${live.topic}</h4>
+                                        <p class="text-xs text-slate-500">โดย ${emp.card_display_name || emp.full_name} · ${emp.branch_name}</p>
+                                    </div>
+                                </div>
+                                <button onclick="showToast('เปิดลิงก์ช่อง ${emp.tiktok_channel || emp.fb_channel} เพื่อเข้าไปเชียร์ Live!', 'info')"
+                                    class="shrink-0 px-3 py-2 bg-ttbOrange hover:bg-orange-500 text-white rounded-xl text-xs font-bold shadow">
+                                    เข้าไปเชียร์
+                                </button>
+                            </div>`;
+                        }).join('')}
+                    </div>
+                `}
+            </div>`;
+        }
+
+        // =========================================================================
+        // 11. VIEW: SUPERVISOR / CLSM DASHBOARD (Flow 5)
+        // =========================================================================
+        function renderClsmDashboard(user) {
+            const teamMembers = db.employees.filter(e => e.supervisor_emp_id === user.emp_id);
+            const teamIds = teamMembers.map(e => e.emp_id);
+            const teamEntries = db.salesEntries.filter(e => teamIds.includes(e.emp_id));
+            const stats = calcSalesStats(teamEntries);
+
+            const pendingSales = teamEntries.filter(e => e.status === 'ส่งตรวจ');
+            const pendingActs = db.socialActivities.filter(a => teamIds.includes(a.emp_id) && a.review_status === 'ส่งตรวจ');
+            const notSubmittedCount = teamMembers.filter(m => !teamEntries.some(e => e.emp_id === m.emp_id)).length;
+
+            return `
+            <div class="space-y-5 fade-in">
+                <!-- Scope Banner -->
+                <div class="bg-ttbBlue text-white p-4 rounded-2xl shadow flex flex-wrap justify-between items-center gap-2">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center"><i class="fa-solid fa-users-viewfinder text-ttbOrange text-lg"></i></div>
+                        <div>
+                            <h2 class="font-bold text-sm sm:text-base">Dashboard หัวหน้าทีม (CLSM)</h2>
+                            <p class="text-xs text-blue-200">ขอบเขตสิทธิ์ (Scope): ลูกทีมภายใต้ ${user.full_name} (${teamMembers.length} คน)</p>
+                        </div>
+                    </div>
+                    <span class="px-3 py-1 rounded-full bg-orange-500/20 border border-orange-400/40 text-orange-200 text-xs font-bold">
+                        รอตรวจทั้งหมด: ${pendingSales.length + pendingActs.length} รายการ
+                    </span>
+                </div>
+
+                <!-- Team KPIs -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                        <span class="text-xs text-slate-500 block">ยอดรวมทีมเดือนนี้</span>
+                        <span class="text-xl font-bold text-ttbBlue">${formatTHB(stats.totalAmount)} ฿</span>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl border border-blue-200 shadow-sm">
+                        <span class="text-xs text-ttbBright font-semibold block">ยอด Debt Expert ทีม</span>
+                        <span class="text-xl font-bold text-ttbBright">${formatTHB(stats.debtTotal)} ฿</span>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl border border-orange-200 shadow-sm">
+                        <span class="text-xs text-ttbOrange font-semibold block">ยอด Social ทีม</span>
+                        <span class="text-xl font-bold text-ttbOrange">${formatTHB(stats.socialTotal)} ฿</span>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                        <span class="text-xs text-slate-500 block">ลูกทีมยังไม่ส่งยอด</span>
+                        <span class="text-xl font-bold ${notSubmittedCount > 0 ? 'text-rose-600' : 'text-emerald-600'}">${notSubmittedCount} คน</span>
+                    </div>
+                </div>
+
+                <!-- Pending Review Queue -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                    <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-100 pb-3">
+                        <h3 class="font-bold text-sm text-ttbBlue"><i class="fa-solid fa-clipboard-check text-ttbOrange mr-1.5"></i> รายการรอตรวจอนุมัติ (Review Queue)</h3>
+                        <div class="flex gap-1.5 text-xs font-semibold">
+                            <button onclick="state.clsmReviewTab='sales'; renderApp()" class="px-3 py-1.5 rounded-lg ${state.clsmReviewTab==='sales'?'bg-ttbBlue text-white':'bg-slate-100 text-slate-600'}">
+                                ยอดขายรอตรวจ (${pendingSales.length})
+                            </button>
+                            <button onclick="state.clsmReviewTab='activities'; renderApp()" class="px-3 py-1.5 rounded-lg ${state.clsmReviewTab==='activities'?'bg-ttbBlue text-white':'bg-slate-100 text-slate-600'}">
+                                กิจกรรม Social รอตรวจ (${pendingActs.length})
+                            </button>
+                        </div>
+                    </div>
+
+                    ${state.clsmReviewTab === 'sales' ? (
+                        pendingSales.length === 0 ? `<p class="text-xs text-slate-400 text-center py-4">ไม่มีรายการยอดขายรอตรวจ</p>` :
+                        pendingSales.map(entry => {
+                            const emp = db.employees.find(e => e.emp_id === entry.emp_id) || {};
+                            const total = entry.items.reduce((s, i) => s + Number(i.amount), 0);
+                            return `
+                            <div class="p-4 rounded-xl bg-amber-50/50 border border-amber-200 space-y-3">
+                                <div class="flex flex-wrap justify-between items-center gap-2">
+                                    <div>
+                                        <span class="font-bold text-sm text-ttbBlue">${emp.full_name} (${emp.position_code})</span>
+                                        <span class="text-xs text-slate-500 ml-2">${entry.entry_id} · ${entry.sales_date}</span>
+                                    </div>
+                                    <span class="font-bold text-base text-ttbBlue">${formatTHB(total)} ฿</span>
+                                </div>
+                                <div class="space-y-1 text-xs">
+                                    ${entry.items.map(i => `
+                                        <div class="flex justify-between bg-white px-3 py-1.5 rounded-lg border border-slate-100">
+                                            <span>${getProduct(i.product_code).name} (${i.qty}) ${i.is_debt?'[รวบหนี้]':''} ${i.is_social?`[Social: ${i.platform}]`:''}</span>
+                                            <span class="font-bold">${formatTHB(i.amount)} ฿</span>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                                <div class="flex justify-end gap-2">
+                                    <button onclick="promptReturnSales('${entry.entry_id}')" class="px-3 py-1.5 bg-white border border-rose-300 text-rose-600 hover:bg-rose-50 rounded-lg text-xs font-bold">
+                                        ส่งกลับแก้ไข
+                                    </button>
+                                    <button onclick="approveSalesEntry('${entry.entry_id}')" class="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold shadow">
+                                        <i class="fa-solid fa-check mr-1"></i> อนุมัติ (ผ่าน)
+                                    </button>
+                                </div>
+                            </div>`;
+                        }).join('')
+                    ) : (
+                        pendingActs.length === 0 ? `<p class="text-xs text-slate-400 text-center py-4">ไม่มีกิจกรรม Social รอตรวจ</p>` :
+                        pendingActs.map(act => {
+                            const emp = db.employees.find(e => e.emp_id === act.emp_id) || {};
+                            return `
+                            <div class="p-4 rounded-xl bg-amber-50/50 border border-amber-200 flex flex-col sm:flex-row justify-between sm:items-center gap-3">
+                                <div class="text-xs space-y-1">
+                                    <div class="font-bold text-sm text-ttbBlue">${emp.full_name} · [${act.type}] ${act.topic}</div>
+                                    <div class="text-slate-600">วันที่: ${act.date} · แพลตฟอร์ม: ${act.platform}</div>
+                                    ${act.is_backdated ? `<div class="text-amber-800 font-semibold"><i class="fa-solid fa-triangle-exclamation mr-1"></i> บันทึกย้อนหลัง: "${act.backdate_reason}"</div>` : ''}
+                                </div>
+                                <div class="flex gap-2 shrink-0">
+                                    <button onclick="reviewActivity('${act.id}', 'ส่งกลับ')" class="px-3 py-1.5 bg-white border border-rose-300 text-rose-600 rounded-lg text-xs font-bold">ส่งกลับ</button>
+                                    <button onclick="reviewActivity('${act.id}', 'ผ่าน')" class="px-4 py-1.5 bg-emerald-600 text-white rounded-lg text-xs font-bold shadow">อนุมัติ</button>
+                                </div>
+                            </div>`;
+                        }).join('')
+                    )}
+                </div>
+
+                <!-- Team Member Status Table -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="p-4 border-b border-slate-100 font-bold text-sm text-ttbBlue">สรุปรายบุคคลในทีม</div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                                <tr>
+                                    <th class="p-3">พนักงาน</th>
+                                    <th class="p-3">ตำแหน่ง / สาขา</th>
+                                    <th class="p-3 text-right">ยอดรวม</th>
+                                    <th class="p-3 text-right">ยอดรวบหนี้</th>
+                                    <th class="p-3 text-right">ยอด Social</th>
+                                    <th class="p-3 text-center">สถานะ Social</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                ${teamMembers.map(m => {
+                                    const mStats = calcSalesStats(db.salesEntries.filter(e => e.emp_id === m.emp_id));
+                                    const prog = m.is_social_member ? getActivateProgress(m.emp_id) : null;
+                                    return `
+                                    <tr class="hover:bg-slate-50">
+                                        <td class="p-3 font-bold text-slate-800 flex items-center gap-2">
+                                            <img src="${m.avatar}" class="w-7 h-7 rounded-full object-cover">
+                                            <span>${m.full_name}</span>
+                                        </td>
+                                        <td class="p-3 text-slate-500">${m.position_code} · ${m.branch_name}</td>
+                                        <td class="p-3 text-right font-bold text-ttbBlue">${formatTHB(mStats.totalAmount)}</td>
+                                        <td class="p-3 text-right font-semibold text-ttbBright">${formatTHB(mStats.debtTotal)}</td>
+                                        <td class="p-3 text-right font-semibold text-ttbOrange">${m.is_social_member ? formatTHB(mStats.socialTotal) : '-'}</td>
+                                        <td class="p-3 text-center">
+                                            ${m.is_social_member
+                                                ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${prog.isActivated?'bg-emerald-100 text-emerald-700':'bg-amber-100 text-amber-700'}">${prog.isActivated?'Active':'รอครบเกณฑ์'}</span>`
+                                                : `<span class="text-[10px] text-slate-400">ไม่ใช่สมาชิก</span>`}
+                                        </td>
+                                    </tr>`;
+                                }).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>`;
+        }
+
+        function approveSalesEntry(entryId) {
+            const entry = db.salesEntries.find(e => e.entry_id === entryId);
+            if (entry) {
+                entry.status = 'ผ่าน';
+                showToast(`อนุมัติใบยอดขาย ${entryId} เรียบร้อยแล้ว`, 'success');
+                renderApp();
+            }
+        }
+
+        function promptReturnSales(entryId) {
+            openActionModal(
+                'ส่งกลับรายการให้แก้ไข',
+                `ระบุเหตุผลที่ส่งกลับรายการ ${entryId} ให้พนักงานตรวจสอบใหม่`,
+                'เช่น กรุณาตรวจสอบยอดอนุมัติให้ตรงกับระบบ',
+                (reason) => {
+                    const entry = db.salesEntries.find(e => e.entry_id === entryId);
+                    if (entry) {
+                        entry.status = 'ส่งกลับ';
+                        entry.review_note = reason || 'กรุณาตรวจสอบข้อมูลอีกครั้ง';
+                        showToast(`ส่งกลับรายการ ${entryId} แล้ว`, 'info');
+                        renderApp();
+                    }
+                }
+            );
+        }
+
+        function reviewActivity(actId, newStatus) {
+            const act = db.socialActivities.find(a => a.id === actId);
+            if (act) {
+                act.review_status = newStatus;
+                showToast(`อัปเดตสถานะกิจกรรมเป็น "${newStatus}" เรียบร้อย`, 'success');
+                renderApp();
+            }
+        }
+
+        // =========================================================================
+        // 12. VIEW: PROJECT ADMIN / EXECUTIVE DASHBOARD (Section 9 & 12)
+        // =========================================================================
+        function renderAdminDashboard() {
+            const stats = calcSalesStats(db.salesEntries);
+            const socialMembers = db.employees.filter(e => e.is_social_member && e.role !== 'project_admin');
+            const activeSocialCount = socialMembers.filter(e => getActivateProgress(e.emp_id).isActivated).length;
+            const totalDoneLives = db.socialActivities.filter(a => a.type === 'Live' && a.status === 'ทำแล้ว').length;
+            const salesPerLive = totalDoneLives > 0 ? Math.round(stats.byPlatform['TikTok Live'] / totalDoneLives) : 0;
+
+            return `
+            <div class="space-y-5 fade-in">
+                <!-- Admin Sub-Tabs -->
+                <div class="bg-white p-2 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap gap-1.5 text-xs font-bold">
+                    <button onclick="state.adminTab='overview'; renderApp()" class="px-3.5 py-2 rounded-xl ${state.adminTab==='overview'?'bg-ttbBlue text-white':'text-slate-600 hover:bg-slate-100'}">
+                        <i class="fa-solid fa-chart-pie mr-1"></i> ภาพรวมโครงการ
+                    </button>
+                    <button onclick="state.adminTab='social'; renderApp()" class="px-3.5 py-2 rounded-xl ${state.adminTab==='social'?'bg-ttbOrange text-white':'text-slate-600 hover:bg-slate-100'}">
+                        <i class="fa-solid fa-bullhorn mr-1"></i> มุมมอง Social Club
+                    </button>
+                    <button onclick="state.adminTab='debt'; renderApp()" class="px-3.5 py-2 rounded-xl ${state.adminTab==='debt'?'bg-ttbBright text-white':'text-slate-600 hover:bg-slate-100'}">
+                        <i class="fa-solid fa-hand-holding-dollar mr-1"></i> มุมมอง Debt Expert
+                    </button>
+                    <button onclick="state.adminTab='approvals'; renderApp()" class="px-3.5 py-2 rounded-xl ${state.adminTab==='approvals'?'bg-emerald-600 text-white':'text-slate-600 hover:bg-slate-100'}">
+                        <i class="fa-solid fa-user-check mr-1"></i> อนุมัติสมาชิก Social (${db.pendingSocialRequests.length})
+                    </button>
+                    <button onclick="state.adminTab='settings'; renderApp()" class="px-3.5 py-2 rounded-xl ${state.adminTab==='settings'?'bg-slate-800 text-white':'text-slate-600 hover:bg-slate-100'}">
+                        <i class="fa-solid fa-sliders mr-1"></i> ตั้งค่าระบบ
+                    </button>
+                </div>
+
+                ${state.adminTab === 'overview' ? `
+                    <!-- KPIs -->
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                            <span class="text-xs text-slate-500 block">ยอดขายรวมทั้งโครงการ</span>
+                            <span class="text-xl font-bold text-ttbBlue">${formatTHB(stats.totalAmount)} ฿</span>
+                        </div>
+                        <div class="bg-white p-4 rounded-2xl border border-blue-200 shadow-sm">
+                            <span class="text-xs text-ttbBright font-semibold block">ยอด Debt Expert รวม</span>
+                            <span class="text-xl font-bold text-ttbBright">${formatTHB(stats.debtTotal)} ฿</span>
+                            <span class="text-[11px] text-slate-400 block">${Math.round((stats.debtTotal/(stats.totalAmount||1))*100)}% ของยอดรวม</span>
+                        </div>
+                        <div class="bg-white p-4 rounded-2xl border border-orange-200 shadow-sm">
+                            <span class="text-xs text-ttbOrange font-semibold block">ยอดจาก Social รวม</span>
+                            <span class="text-xl font-bold text-ttbOrange">${formatTHB(stats.socialTotal)} ฿</span>
+                            <span class="text-[11px] text-slate-400 block">${Math.round((stats.socialTotal/(stats.totalAmount||1))*100)}% ของยอดรวม</span>
+                        </div>
+                        <div class="bg-white p-4 rounded-2xl border border-emerald-200 shadow-sm">
+                            <span class="text-xs text-emerald-700 font-semibold block">สมาชิก Social Active</span>
+                            <span class="text-xl font-bold text-emerald-600">${activeSocialCount} / ${socialMembers.length} คน</span>
+                        </div>
+                    </div>
+
+                    <!-- Charts -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                            <h3 class="font-bold text-sm text-ttbBlue mb-3">สัดส่วนยอดขาย 4 กลุ่ม (บาท)</h3>
+                            <div class="h-60"><canvas id="chart-4groups"></canvas></div>
+                        </div>
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                            <h3 class="font-bold text-sm text-ttbBlue mb-3">ยอดขายจาก Social แยกแพลตฟอร์ม (บาท)</h3>
+                            <div class="h-60"><canvas id="chart-platforms"></canvas></div>
+                        </div>
+                    </div>
+                ` : ''}
+
+                ${state.adminTab === 'social' ? `
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div class="bg-white p-5 rounded-2xl border border-orange-200 shadow-sm">
+                            <span class="text-xs text-slate-500">สมาชิก Active เดือนนี้</span>
+                            <div class="text-2xl font-bold text-emerald-600 mt-1">${activeSocialCount} / ${socialMembers.length} คน</div>
+                            <div class="text-xs text-slate-400 mt-1">คิดเป็น ${Math.round((activeSocialCount/(socialMembers.length||1))*100)}%</div>
+                        </div>
+                        <div class="bg-white p-5 rounded-2xl border border-orange-200 shadow-sm">
+                            <span class="text-xs text-slate-500">ยอดขายเฉลี่ยต่อ 1 Live (TikTok Live)</span>
+                            <div class="text-2xl font-bold text-ttbOrange mt-1">${formatTHB(salesPerLive)} ฿</div>
+                            <div class="text-xs text-slate-400 mt-1">จาก ${totalDoneLives} ไลฟ์ที่ทำจริง</div>
+                        </div>
+                        <div class="bg-white p-5 rounded-2xl border border-orange-200 shadow-sm">
+                            <span class="text-xs text-slate-500">แพลตฟอร์มที่ทำยอดสูงสุด</span>
+                            <div class="text-2xl font-bold text-ttbBlue mt-1">TikTok Live</div>
+                            <div class="text-xs text-slate-400 mt-1">${formatTHB(stats.byPlatform['TikTok Live'])} ฿</div>
+                        </div>
+                    </div>
+                ` : ''}
+
+                ${state.adminTab === 'debt' ? `
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                        <h3 class="font-bold text-sm text-ttbBlue">รายงาน Debt Expert (ยอดรวบหนี้แยกช่องทางและผลิตภัณฑ์)</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                            <div class="p-4 rounded-xl bg-orange-50 border border-orange-200">
+                                <span class="text-ttbOrange font-bold block">รวบหนี้ที่ได้จาก Social</span>
+                                <span class="text-xl font-bold text-ttbBlue">${formatTHB(stats.debtSocial)} ฿</span>
+                                <span class="text-slate-500 ml-1">(${Math.round((stats.debtSocial/(stats.debtTotal||1))*100)}%)</span>
+                            </div>
+                            <div class="p-4 rounded-xl bg-blue-50 border border-blue-200">
+                                <span class="text-ttbBright font-bold block">รวบหนี้จากช่องทางปกติ</span>
+                                <span class="text-xl font-bold text-ttbBlue">${formatTHB(stats.debtNormal)} ฿</span>
+                                <span class="text-slate-500 ml-1">(${Math.round((stats.debtNormal/(stats.debtTotal||1))*100)}%)</span>
+                            </div>
+                        </div>
+                        <div class="space-y-2 pt-2">
+                            ${Object.entries(stats.debtByProduct).map(([code, amt]) => `
+                                <div class="flex justify-between items-center p-3 rounded-xl bg-slate-50 text-xs">
+                                    <span class="font-bold text-slate-700">${getProduct(code).name}</span>
+                                    <span class="font-bold text-ttbBlue">${formatTHB(amt)} ฿</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                ` : ''}
+
+                ${state.adminTab === 'approvals' ? `
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+                        <h3 class="font-bold text-sm text-ttbBlue">คำขอสมัครสมาชิก Social Media Club รออนุมัติ</h3>
+                        ${db.pendingSocialRequests.length === 0 ? `<p class="text-xs text-slate-400 py-4 text-center">ไม่มีคำขอรออนุมัติ</p>` :
+                        db.pendingSocialRequests.map((req, idx) => `
+                            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row justify-between sm:items-center gap-3">
+                                <div class="text-xs space-y-1">
+                                    <div class="font-bold text-sm text-ttbBlue">${req.full_name} (${req.emp_id}) · ${req.position_code} ${req.branch_name}</div>
+                                    <div class="text-slate-600">FB: <strong>${req.fb_channel}</strong> · TikTok: <strong>${req.tiktok_channel}</strong></div>
+                                    <div class="text-slate-500 italic">"${req.tagline}"</div>
+                                </div>
+                                <button onclick="approveSocialMember(${idx})" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow shrink-0">
+                                    <i class="fa-solid fa-check mr-1"></i> อนุมัติเปิดเมนู Social
+                                </button>
+                            </div>
+                        `).join('')}
+                    </div>
+                ` : ''}
+
+                ${state.adminTab === 'settings' ? `
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                        <!-- Activate Criteria -->
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+                            <h3 class="font-bold text-sm text-ttbBlue border-b pb-2">เกณฑ์ Activate รายเดือน</h3>
+                            <div class="grid grid-cols-3 gap-2 text-xs">
+                                <div><label class="block text-slate-500 mb-1">Post ขั้นต่ำ</label><input type="number" id="set-post" value="${db.activateCriteria.min_post}" class="w-full px-2.5 py-1.5 border rounded-lg"></div>
+                                <div><label class="block text-slate-500 mb-1">Clip ขั้นต่ำ</label><input type="number" id="set-clip" value="${db.activateCriteria.min_clip}" class="w-full px-2.5 py-1.5 border rounded-lg"></div>
+                                <div><label class="block text-slate-500 mb-1">Live ขั้นต่ำ</label><input type="number" id="set-live" value="${db.activateCriteria.min_live}" class="w-full px-2.5 py-1.5 border rounded-lg"></div>
+                            </div>
+                            <div class="text-xs">
+                                <label class="block text-slate-500 mb-1">บันทึกย้อนหลังได้ไม่เกิน (วัน)</label>
+                                <input type="number" id="set-backdate" value="${db.activateCriteria.backdate_limit_days}" class="w-full px-2.5 py-1.5 border rounded-lg">
+                            </div>
+                            <button onclick="saveAdminCriteria()" class="w-full py-2 bg-ttbBlue text-white rounded-xl text-xs font-bold">บันทึกเกณฑ์</button>
+                        </div>
+
+                        <!-- Products Master Table -->
+                        <div class="lg:col-span-2 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+                            <div class="flex justify-between items-center border-b pb-2">
+                                <h3 class="font-bold text-sm text-ttbBlue">ตั้งค่าผลิตภัณฑ์ (มีผลกับฟอร์มบันทึกยอดทันที)</h3>
+                                <span class="text-[11px] text-slate-400">คลิกสลับสวิตช์เพื่อทดสอบ</span>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left text-xs">
+                                    <thead class="bg-slate-50 text-slate-600">
+                                        <tr>
+                                            <th class="p-2.5">ผลิตภัณฑ์</th>
+                                            <th class="p-2.5">หน่วย</th>
+                                            <th class="p-2.5 text-center">ติ๊กรวบหนี้ได้</th>
+                                            <th class="p-2.5">ตำแหน่งที่เห็น (visible_positions)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-slate-100">
+                                        ${db.products.map((p, idx) => `
+                                            <tr>
+                                                <td class="p-2.5 font-bold text-slate-800">${p.name}</td>
+                                                <td class="p-2.5 text-slate-500">${p.unit}</td>
+                                                <td class="p-2.5 text-center">
+                                                    <input type="checkbox" ${p.allow_debt_flag?'checked':''} onchange="toggleProductDebt(${idx}, this.checked)" class="w-4 h-4 accent-ttbBright cursor-pointer">
+                                                </td>
+                                                <td class="p-2.5 text-[11px] text-ttbBlue font-medium">${p.visible_positions.join(', ')}</td>
+                                            </tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                ` : ''}
+            </div>`;
+        }
+
+        function initAdminCharts() {
+            const stats = calcSalesStats(db.salesEntries);
+            const ctx1 = document.getElementById('chart-4groups');
+            if (ctx1) {
+                chartInstances.groups = new Chart(ctx1, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['รวบหนี้ + Social', 'รวบหนี้ปกติ', 'Social ทั่วไป', 'ยอดขายปกติ'],
+                        datasets: [{
+                            data: [stats.debtSocial, stats.debtNormal, stats.nonDebtSocial, stats.nonDebtNormal],
+                            backgroundColor: ['#F68B1F', '#0056B3', '#FB923C', '#CBD5E1']
+                        }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+                });
+            }
+
+            const ctx2 = document.getElementById('chart-platforms');
+            if (ctx2) {
+                chartInstances.platforms = new Chart(ctx2, {
+                    type: 'bar',
+                    data: {
+                        labels: ['TikTok Live', 'TikTok Clip', 'Facebook'],
+                        datasets: [{
+                            label: 'ยอดขายจาก Social (บาท)',
+                            data: [stats.byPlatform['TikTok Live'], stats.byPlatform['TikTok Clip'], stats.byPlatform['Facebook']],
+                            backgroundColor: ['#002D63', '#F68B1F', '#0056B3'],
+                            borderRadius: 8
+                        }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+                });
+            }
+        }
+
+        function approveSocialMember(idx) {
+            const req = db.pendingSocialRequests[idx];
+            if (!req) return;
+            db.employees.push({
+                emp_id: req.emp_id, full_name: req.full_name, position_code: req.position_code,
+                position_th: 'ที่ปรึกษาการเงินลูกค้าบุคคล', branch_name: req.branch_name, zone: 'เขต 1',
+                supervisor_emp_id: '30001', role: 'staff', is_social_member: true, member_status: 'Active',
+                member_id: 'SMC-0105', card_display_name: req.full_name, card_tagline: req.tagline,
+                card_visible: true, fb_channel: req.fb_channel, tiktok_channel: req.tiktok_channel,
+                avatar: `https://ui-avatars.com/api/?name=${encodeURIComponent(req.full_name)}&background=0056B3&color=fff&size=200`
+            });
+            db.pendingSocialRequests.splice(idx, 1);
+            showToast(`อนุมัติ ${req.full_name} เป็นสมาชิก Social Media Club เรียบร้อย!`, 'success');
+            renderApp();
+        }
+
+        function saveAdminCriteria() {
+            db.activateCriteria.min_post = Number(document.getElementById('set-post').value) || 3;
+            db.activateCriteria.min_clip = Number(document.getElementById('set-clip').value) || 2;
+            db.activateCriteria.min_live = Number(document.getElementById('set-live').value) || 1;
+            db.activateCriteria.backdate_limit_days = Number(document.getElementById('set-backdate').value) || 3;
+            showToast('บันทึกเกณฑ์ Activate รายเดือนเรียบร้อย!', 'success');
+            renderApp();
+        }
+
+        function toggleProductDebt(idx, checked) {
+            db.products[idx].allow_debt_flag = checked;
+            showToast(`อัปเดตสิทธิ์รวบหนี้ของ "${db.products[idx].name}" แล้ว (มีผลกับฟอร์มทันที)`, 'info');
+        }
+
+        // =========================================================================
+        // 13. MODALS & TOAST UTILITIES
+        // =========================================================================
+        function openRegisterModal(precheckSocial = false) {
+            document.getElementById('register-modal').classList.remove('hidden');
+            const cb = document.getElementById('reg-is-social');
+            cb.checked = precheckSocial;
+            toggleRegSocialFields();
+        }
+
+        function closeRegisterModal() {
+            document.getElementById('register-modal').classList.add('hidden');
+        }
+
+        function lookupHrMaster() {
+            const empId = document.getElementById('reg-emp-id').value.trim();
+            if (!empId) return;
+            document.getElementById('hr-name').innerText = empId === '10099' ? 'คุณณัฐพล รักขายดี' : `พนักงานรหัส ${empId}`;
+            showToast(`ดึงข้อมูล HR ตั้งต้นของรหัส ${empId} สำเร็จ (ฟิลด์ถูกล็อกป้องกันคีย์ผิด)`, 'info');
+        }
+
+        function toggleRegSocialFields() {
+            const isSocial = document.getElementById('reg-is-social').checked;
+            document.getElementById('reg-social-fields').classList.toggle('hidden', !isSocial);
+            document.getElementById('reg-non-social-info').classList.toggle('hidden', isSocial);
+        }
+
+        function submitRegistration() {
+            if (!document.getElementById('reg-consent-terms').checked || !document.getElementById('reg-consent-privacy').checked) {
+                showToast('กรุณาติ๊กยอมรับเงื่อนไขการใช้งานและประกาศความเป็นส่วนตัว', 'error');
+                return;
+            }
+            const isSocial = document.getElementById('reg-is-social').checked;
+            if (isSocial && !document.getElementById('reg-consent-card').checked) {
+                showToast('กรุณาติ๊กยินยอมแสดงการ์ดและรูปโปรไฟล์ (PDPA)', 'error');
+                return;
+            }
+
+            if (isSocial) {
+                db.pendingSocialRequests.push({
+                    emp_id: document.getElementById('reg-emp-id').value.trim() || '10099',
+                    full_name: document.getElementById('hr-name').innerText,
+                    position_code: 'CLSA',
+                    branch_name: 'สาขาลาดพร้าว',
+                    fb_channel: document.getElementById('reg-fb').value.trim() || 'ณัฐพล สินเชื่อบ้าน ttb',
+                    tiktok_channel: document.getElementById('reg-tiktok').value.trim() || '@natthaphon_home',
+                    tagline: document.getElementById('reg-tagline').value.trim() || 'ผู้เชี่ยวชาญสินเชื่อบ้านและรีไฟแนนซ์',
+                    requested_at: 'เมื่อสักครู่'
+                });
+                showToast('ลงทะเบียนสำเร็จ! ส่งคำขอสมาชิก Social ให้แอดมินแล้ว (บันทึกยอดขายได้ทันที)', 'success');
+            } else {
+                showToast('ลงทะเบียนโหมดพนักงานขายทั่วไปสำเร็จ! เข้าใช้งานได้ทันที', 'success');
+            }
+            closeRegisterModal();
+            if (state.persona === 'admin') renderApp();
+        }
+
+        let actionModalCallback = null;
+        function openActionModal(title, desc, placeholder, onConfirm) {
+            document.getElementById('action-modal-title').innerText = title;
+            document.getElementById('action-modal-desc').innerText = desc;
+            const input = document.getElementById('action-modal-input');
+            input.value = '';
+            input.placeholder = placeholder;
+            actionModalCallback = onConfirm;
+            document.getElementById('action-modal').classList.remove('hidden');
+        }
+
+        function closeActionModal() {
+            document.getElementById('action-modal').classList.add('hidden');
+            actionModalCallback = null;
+        }
+
+        document.getElementById('action-modal-confirm').addEventListener('click', () => {
+            const val = document.getElementById('action-modal-input').value.trim();
+            if (actionModalCallback) actionModalCallback(val);
+            closeActionModal();
+        });
+
+        let toastTimer = null;
+        function showToast(msg, type = 'success') {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toast-icon');
+            document.getElementById('toast-msg').innerText = msg;
+
+            if (type === 'success') icon.className = 'fa-solid fa-circle-check text-emerald-400 text-base';
+            else if (type === 'error') icon.className = 'fa-solid fa-circle-xmark text-rose-400 text-base';
+            else icon.className = 'fa-solid fa-circle-info text-sky-400 text-base';
+
+            toast.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-3');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0', 'pointer-events-none', 'translate-y-3');
+            }, 3200);
+        }
+
+        // =========================================================================
+        // 14. INITIALIZE APP
+        // =========================================================================
+        window.addEventListener('DOMContentLoaded', () => {
+            initSalesDraftLines();
+            renderApp();
+        });
+    </script>
+</body>
+</html>

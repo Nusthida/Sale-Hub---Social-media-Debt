@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debt Expert - ระบบพนักงาน (หน้าบ้าน)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- 📍 จุดที่ 1: แทรก Supabase JS Library -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        ttbBlue: '#002D63',
+                        ttbOrange: '#F68B1F',
+                        ttbLightBlue: '#0056B3',
+                        ttbBg: '#F4F6F9'
+                    },
+                    fontFamily: {
+                        prompt: ['Prompt', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Prompt', sans-serif; background-color: #EBF1F5; }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            50% { transform: translateX(5px); }
+            75% { transform: translateX(-5px); }
+        }
+        .animate-shake { animation: shake 0.4s ease-in-out; }
+    </style>
+</head>
+<body class="text-gray-800 antialiased min-h-screen flex flex-col items-center justify-center p-0 md:p-4">
+
+    <!-- FRONTEND APP CONTAINER -->
+    <div class="w-full max-w-md bg-white min-h-[90vh] md:min-h-[85vh] rounded-none md:rounded-3xl shadow-2xl overflow-hidden flex flex-col relative border border-gray-200">
+
+        <!-- App Header Bar -->
+        <div class="bg-ttbBlue text-white p-4 flex justify-between items-center shadow-md">
+            <div class="flex items-center space-x-3">
+                <div class="w-9 h-9 rounded-xl bg-white text-ttbBlue font-bold flex items-center justify-center text-lg shadow">DE</div>
+                <div>
+                    <h1 class="font-bold text-base leading-tight">Debt Expert (หน้าบ้าน)</h1>
+                    <p class="text-[11px] text-blue-200">ระบบพนักงานคีย์ยอดขายรวบหนี้</p>
+                </div>
+            </div>
+            <div id="user-header-badge" class="hidden text-right">
+                <span id="current-user-name" class="block font-medium text-xs text-white">คุณสมชาย</span>
+                <span id="current-user-role" class="inline-block text-[10px] bg-emerald-500/30 text-emerald-200 px-2 py-0.5 rounded-full border border-emerald-400/40">Active</span>
+            </div>
+        </div>
+
+        <!-- APP BODY -->
+        <div class="flex-1 overflow-y-auto bg-ttbBg p-4 pb-24 hide-scrollbar relative" id="emp-app-body">
+
+            <!-- AUTHENTICATION SCREEN -->
+            <div id="auth-screen" class="space-y-4">
+
+                <!-- LOGIN FORM -->
+                <div id="form-login" class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 space-y-4">
+                    <div class="text-center space-y-1">
+                        <div class="inline-flex p-3 bg-blue-50 text-ttbBlue rounded-2xl mb-1">
+                            <i class="fa-solid fa-user-lock text-2xl"></i>
+                        </div>
+                        <h2 class="text-lg font-bold text-gray-800">เข้าสู่ระบบ พนักงาน</h2>
+                        <p class="text-xs text-gray-500">กรอกรหัสพนักงาน และ PIN 6 หลัก</p>
+                    </div>
+
+                    <div class="space-y-3 pt-2">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">รหัสพนักงาน</label>
+                            <input type="text" id="login-emp-id" onkeypress="if(event.key === 'Enter') handleLogin()" placeholder="เช่น 10001" class="w-full px-3 py-2.5 text-sm border rounded-xl focus:ring-2 focus:ring-ttbBlue/30 focus:border-ttbBlue outline-none">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">รหัส PIN 6 หลัก</label>
+                            <input type="password" id="login-pin" onkeypress="if(event.key === 'Enter') handleLogin()" maxlength="6" placeholder="******" class="w-full px-3 py-2.5 text-sm border rounded-xl focus:ring-2 focus:ring-ttbBlue/30 focus:border-ttbBlue outline-none tracking-widest">
+                        </div>
+
+                        <button onclick="handleLogin()" class="w-full py-3 bg-ttbBlue hover:bg-ttbLightBlue text-white font-semibold text-sm rounded-xl shadow-md transition-all active:scale-[0.98]">
+                            เข้าสู่ระบบ <i class="fa-solid fa-right-to-bracket ml-1"></i>
+                        </button>
+
+                        <div class="flex justify-between items-center text-xs pt-2 text-gray-500 border-t border-gray-100">
+                            <button onclick="showAuthSubForm('register')" class="text-ttbOrange font-bold hover:underline">
+                                <i class="fa-solid fa-user-plus mr-1"></i> ลงทะเบียนใหม่
+                            </button>
+                            <button onclick="showAuthSubForm('reset')" class="text-gray-500 hover:text-ttbBlue hover:underline">
+                                ลืมรหัสผ่าน / Reset PIN
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- REGISTER FORM -->
+                <div id="form-register" class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 space-y-4 hidden">
+                    <div class="flex justify-between items-center border-b pb-2">
+                        <h2 class="text-sm font-bold text-ttbBlue"><i class="fa-solid fa-user-plus mr-1"></i> ลงทะเบียนพนักงานใหม่</h2>
+                        <button onclick="showAuthSubForm('login')" class="text-gray-400 hover:text-gray-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+                    </div>
+
+                    <div class="space-y-3 text-xs">
+                        <div>
+                            <label class="block font-semibold text-gray-700 mb-1">รหัสพนักงาน *</label>
+                            <input type="text" id="reg-emp-id" placeholder="กรอกรหัสพนักงาน เช่น 10004" class="w-full px-3 py-2 border rounded-xl outline-none focus:border-ttbBlue">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block font-semibold text-gray-700 mb-1">ชื่อ *</label>
+                                <input type="text" id="reg-firstname" placeholder="ชื่อ" class="w-full px-3 py-2 border rounded-xl outline-none focus:border-ttbBlue">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-gray-700 mb-1">นามสกุล *</label>
+                                <input type="text" id="reg-lastname" placeholder="นามสกุล" class="w-full px-3 py-2 border rounded-xl outline-none focus:border-ttbBlue">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block font-semibold text-gray-700 mb-1">ตำแหน่ง</label>
+                                <select id="reg-position" class="w-full px-2 py-2 border rounded-xl outline-none focus:border-ttbBlue bg-white">
+                                    <option value="BM">BM</option><option value="ABM">ABM</option><option value="CFSA">CFSA</option><option value="CLSA">CLSA</option><option value="CIFA">CIFA</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-gray-700 mb-1">ชื่อสาขา (ถ้ามี)</label>
+                                <input type="text" id="reg-branch" placeholder="เช่น สาขาซีคอน" class="w-full px-3 py-2 border rounded-xl outline-none focus:border-ttbBlue">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block font-semibold text-gray-700 mb-1">เขต</label>
+                                <input type="text" id="reg-zone" placeholder="เช่น เขต 1" class="w-full px-3 py-2 border rounded-xl outline-none focus:border-ttbBlue">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-gray-700 mb-1">ภาค</label>
+                                <input type="text" id="reg-region" placeholder="เช่น ภาค 1" class="w-full px-3 py-2 border rounded-xl outline-none focus:border-ttbBlue">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block font-semibold text-gray-700 mb-1">ตั้งรหัส PIN 6 หลัก *</label>
+                            <input type="password" id="reg-pin" maxlength="6" placeholder="******" class="w-full px-3 py-2 border rounded-xl outline-none focus:border-ttbBlue tracking-widest">
+                        </div>
+
+                        <button onclick="handleRegisterSubmit()" class="w-full py-2.5 bg-ttbOrange hover:bg-orange-600 text-white font-bold rounded-xl shadow mt-2">
+                            ส่งข้อมูลลงทะเบียน (รอ Admin อนุมัติ)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- RESET REQUEST FORM -->
+                <div id="form-reset" class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 space-y-4 hidden">
+                    <div class="flex justify-between items-center border-b pb-2">
+                        <h2 class="text-sm font-bold text-gray-800"><i class="fa-solid fa-key text-ttbOrange mr-1"></i> ลืมรหัสผ่าน / ขอ Reset PIN</h2>
+                        <button onclick="showAuthSubForm('login')" class="text-gray-400"><i class="fa-solid fa-xmark text-lg"></i></button>
+                    </div>
+
+                    <div class="space-y-3 text-xs">
+                        <p class="text-gray-600">กรอกรหัสพนักงาน เพื่อให้ Admin สร้าง PIN ชั่วคราว (One-Time PIN) ส่งเข้าอีเมลบริษัทของคุณ</p>
+                        <div>
+                            <label class="block font-semibold text-gray-700 mb-1">รหัสพนักงาน *</label>
+                            <input type="text" id="reset-emp-id" placeholder="กรอกรหัสพนักงาน" class="w-full px-3 py-2 border rounded-xl outline-none focus:border-ttbBlue">
+                        </div>
+                        <button onclick="handleRequestResetPIN()" class="w-full py-2.5 bg-gray-800 hover:bg-gray-900 text-white font-semibold rounded-xl shadow">
+                            ส่งคำขอ Reset PIN ไปยัง Admin
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- MAIN APP SCREENS -->
+            <div id="main-app-screen" class="hidden space-y-4">
+
+                <!-- TAB 1: HOME -->
+                <div id="tab-home" class="space-y-4">
+                    <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-ttbBlue via-blue-900 to-indigo-950 p-5 text-white shadow-xl border border-blue-700/50">
+                        <div class="flex justify-between items-start relative z-10">
+                            <div class="flex items-center space-x-3">
+                                <img id="home-user-avatar" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150" class="w-12 h-12 rounded-full border-2 border-ttbOrange object-cover shadow">
+                                <div>
+                                    <h3 id="home-user-fullname" class="font-bold text-base leading-tight">คุณสมชาย ใจดี</h3>
+                                    <p id="home-user-empcode" class="text-xs text-blue-200">รหัส: 10001</p>
+                                </div>
+                            </div>
+                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">Active</span>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-blue-800/80 grid grid-cols-3 gap-1 text-[11px] text-center">
+                            <div class="bg-blue-950/40 p-1.5 rounded-lg">
+                                <span class="text-gray-400 text-[9px] block">ตำแหน่ง/สาขา</span>
+                                <span id="home-user-pos" class="font-medium text-blue-100 block truncate">BM</span>
+                            </div>
+                            <div class="bg-blue-950/40 p-1.5 rounded-lg">
+                                <span class="text-gray-400 text-[9px] block">เขต</span>
+                                <span id="home-user-zone" class="font-medium text-blue-100 block truncate">เขต 1</span>
+                            </div>
+                            <div class="bg-blue-950/40 p-1.5 rounded-lg">
+                                <span class="text-gray-400 text-[9px] block">ภาค</span>
+                                <span id="home-user-region" class="font-medium text-blue-100 block truncate">ภาค 1</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Personal Sales Quick Stat -->
+                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100">
+                        <div class="flex justify-between items-center mb-3">
+                            <h4 class="font-bold text-xs text-gray-800"><i class="fa-solid fa-chart-line text-ttbOrange mr-1"></i> ยอดขายรวบหนี้สะสมของฉัน</h4>
+                            <span class="text-[10px] text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">Real-time</span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2 text-center">
+                            <div class="bg-blue-50 p-2.5 rounded-xl border border-blue-100">
+                                <span class="text-[10px] text-blue-700 font-semibold block">CYC (รถ)</span>
+                                <span id="stat-cyc-cases" class="text-[10px] text-gray-500 block">0 คัน</span>
+                                <span id="stat-cyc" class="font-bold text-sm text-ttbBlue">0 ฿</span>
+                            </div>
+                            <div class="bg-orange-50 p-2.5 rounded-xl border border-orange-100">
+                                <span class="text-[10px] text-orange-700 font-semibold block">CYH (บ้าน)</span>
+                                <span id="stat-cyh-cases" class="text-[10px] text-gray-500 block">0 บ้าน</span>
+                                <span id="stat-cyh" class="font-bold text-sm text-ttbOrange">0 ฿</span>
+                            </div>
+                            <div class="bg-emerald-50 p-2.5 rounded-xl border border-emerald-100">
+                                <span class="text-[10px] text-emerald-700 font-semibold block">C2G</span>
+                                <span id="stat-c2g-cases" class="text-[10px] text-gray-500 block">0 เคส</span>
+                                <span id="stat-c2g" class="font-bold text-sm text-emerald-600">0 ฿</span>
+                            </div>
+                        </div>
+                        <div class="mt-3 pt-2 border-t border-gray-100 flex justify-between items-center text-xs">
+                            <span class="text-gray-500">จำนวนครั้งที่ใช้ Agent:</span>
+                            <span id="stat-agent-count" class="font-bold text-gray-800 bg-gray-100 px-2.5 py-0.5 rounded-lg">0 ครั้ง</span>
+                        </div>
+                    </div>
+
+                    <button onclick="switchEmpTab('key-sales')" class="w-full py-3 bg-gradient-to-r from-ttbOrange to-amber-500 text-white font-bold text-sm rounded-2xl shadow-lg flex items-center justify-center space-x-2 active:scale-95 transition-all">
+                        <i class="fa-solid fa-pen-to-square"></i>
+                        <span>คีย์ยอดขายรวบหนี้ใหม่</span>
+                    </button>
+                </div>
+
+                <!-- TAB 2: KEY SALES ENTRY -->
+                <div id="tab-key-sales" class="space-y-4 hidden">
+                    <div id="form-sales-container" class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 space-y-4">
+                        <div class="border-b pb-2 flex justify-between items-center">
+                            <h3 class="font-bold text-sm text-ttbBlue flex items-center">
+                                <i class="fa-solid fa-hand-holding-dollar text-ttbOrange mr-2 text-base"></i> บันทึกยอดขายการรวบหนี้
+                            </h3>
+                            <span class="text-[10px] bg-rose-100 text-rose-700 font-bold px-2 py-0.5 rounded-full"><i class="fa-solid fa-triangle-exclamation mr-1"></i> กรอกเฉพาะรายการใหม่</span>
+                        </div>
+
+                        <div class="space-y-3 text-xs">
+                            <!-- Product Select -->
+                            <div>
+                                <label class="block font-semibold text-gray-700 mb-1.5">เลือกผลิตภัณฑ์ *</label>
+                                <div class="grid grid-cols-3 gap-2">
+                                    <label class="cursor-pointer" onclick="updateCaseLabel('CYC')">
+                                        <input type="radio" name="sale-product" value="CYC" checked class="peer hidden">
+                                        <div class="p-2.5 text-center rounded-xl border border-gray-200 peer-checked:border-ttbBlue peer-checked:bg-blue-50 peer-checked:text-ttbBlue font-bold transition-all">CYC<span class="block text-[9px] font-normal text-gray-400">รถแลกเงิน</span></div>
+                                    </label>
+                                    <label class="cursor-pointer" onclick="updateCaseLabel('CYH')">
+                                        <input type="radio" name="sale-product" value="CYH" class="peer hidden">
+                                        <div class="p-2.5 text-center rounded-xl border border-gray-200 peer-checked:border-ttbOrange peer-checked:bg-orange-50 peer-checked:text-ttbOrange font-bold transition-all">CYH<span class="block text-[9px] font-normal text-gray-400">บ้านแลกเงิน</span></div>
+                                    </label>
+                                    <label class="cursor-pointer" onclick="updateCaseLabel('C2G')">
+                                        <input type="radio" name="sale-product" value="C2G" class="peer hidden">
+                                        <div class="p-2.5 text-center rounded-xl border border-gray-200 peer-checked:border-emerald-600 peer-checked:bg-emerald-50 peer-checked:text-emerald-600 font-bold transition-all">C2G<span class="block text-[9px] font-normal text-gray-400">Cash2Go</span></div>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <label class="block font-semibold text-gray-700 mb-1" id="label-case-count">จำนวน (คัน) *</label>
+                                    <input type="number" id="sale-cases-count" min="1" value="1" placeholder="ระบุจำนวน" class="w-full px-3 py-2.5 border rounded-xl outline-none focus:border-ttbBlue font-semibold">
+                                </div>
+                                <div>
+                                    <label class="block font-semibold text-gray-700 mb-1">ยอดขายเงินบาท *</label>
+                                    <input type="number" id="sale-amount" placeholder="เช่น 150000" class="w-full px-3 py-2.5 border rounded-xl outline-none focus:border-ttbBlue font-semibold">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block font-semibold text-gray-700 mb-1">วันที่ Drawdown *</label>
+                                <input type="date" id="sale-drawdown-date" class="w-full px-3 py-2 border rounded-xl outline-none focus:border-ttbBlue bg-white">
+                            </div>
+
+                            <div>
+                                <label class="block font-semibold text-gray-700 mb-1">เลือกเดือนที่ระบุผลงาน (12 เดือน) *</label>
+                                <select id="sale-target-month" class="w-full px-3 py-2 border rounded-xl outline-none focus:border-ttbBlue bg-white font-medium">
+                                    <option value="1">มกราคม (Jan)</option><option value="2">กุมภาพันธ์ (Feb)</option><option value="3">มีนาคม (Mar)</option><option value="4">เมษายน (Apr)</option><option value="5">พฤษภาคม (May)</option><option value="6">มิถุนายน (Jun)</option><option value="7">กรกฎาคม (Jul)</option><option value="8">สิงหาคม (Aug)</option><option value="9">กันยายน (Sep)</option><option value="10">ตุลาคม (Oct)</option><option value="11">พฤศจิกายน (Nov)</option><option value="12">ธันวาคม (Dec)</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block font-semibold text-gray-700 mb-1">จำนวนครั้งที่ใช้ Agent *</label>
+                                <input type="number" id="sale-agent-count" min="0" value="0" placeholder="0" class="w-full px-3 py-2 border rounded-xl outline-none focus:border-ttbBlue">
+                            </div>
+
+                            <div>
+                                <label class="block font-semibold text-gray-700 mb-1">รายละเอียด (เพิ่มเติมถ้ามี)</label>
+                                <textarea id="sale-details" rows="2" placeholder="กรอกหมายเหตุ หรือรายละเอียดเคสเพิ่มเติม..." class="w-full px-3 py-2 border rounded-xl outline-none focus:border-ttbBlue resize-none"></textarea>
+                            </div>
+
+                            <button onclick="handleSaveSalesEntry()" class="w-full py-3 bg-ttbBlue hover:bg-ttbLightBlue text-white font-bold rounded-xl shadow-md transition-all active:scale-[0.98] mt-2">
+                                <i class="fa-solid fa-floppy-disk mr-1"></i> บันทึกข้อมูลยอดขายรวบหนี้
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 3: PERSONAL DASHBOARD WITH CHARTS -->
+                <div id="tab-dashboard" class="space-y-4 hidden">
+                    <div class="bg-gradient-to-r from-ttbBlue to-blue-900 text-white p-4 rounded-2xl shadow-lg border border-blue-700/50 flex justify-between items-center">
+                        <div>
+                            <span class="text-[10px] text-ttbOrange font-bold uppercase tracking-wider block">Personal Performance Analytics</span>
+                            <h3 class="font-bold text-sm">Dashboard สรุปผลงานส่วนตัว</h3>
+                        </div>
+                        <span id="p-dash-month-badge" class="text-[10px] bg-white/20 px-2.5 py-1 rounded-full border border-white/30">ข้อมูลสะสมรวม</span>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 text-xs">
+                        <div class="bg-white p-3 rounded-2xl border border-gray-100 shadow-sm relative overflow-hidden">
+                            <div class="w-8 h-8 rounded-xl bg-blue-50 text-ttbBlue flex items-center justify-center font-bold text-sm mb-2">
+                                <i class="fa-solid fa-sack-dollar"></i>
+                            </div>
+                            <span class="text-gray-400 text-[10px] block">ยอดขายรวมทั้งหมด</span>
+                            <span id="pdash-total-amount" class="text-base font-bold text-ttbBlue">0 ฿</span>
+                        </div>
+                        <div class="bg-white p-3 rounded-2xl border border-gray-100 shadow-sm relative overflow-hidden">
+                            <div class="w-8 h-8 rounded-xl bg-orange-50 text-ttbOrange flex items-center justify-center font-bold text-sm mb-2">
+                                <i class="fa-solid fa-folder-closed"></i>
+                            </div>
+                            <span class="text-gray-400 text-[10px] block">จำนวนเคสรวม</span>
+                            <span id="pdash-total-cases" class="text-base font-bold text-ttbOrange">0 เคส</span>
+                        </div>
+                        <div class="bg-white p-3 rounded-2xl border border-gray-100 shadow-sm relative overflow-hidden">
+                            <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold text-sm mb-2">
+                                <i class="fa-solid fa-user-gear"></i>
+                            </div>
+                            <span class="text-gray-400 text-[10px] block">การใช้ Agent สะสม</span>
+                            <span id="pdash-total-agents" class="text-base font-bold text-emerald-600">0 ครั้ง</span>
+                        </div>
+                        <div class="bg-white p-3 rounded-2xl border border-gray-100 shadow-sm relative overflow-hidden">
+                            <div class="w-8 h-8 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center font-bold text-sm mb-2">
+                                <i class="fa-solid fa-list-check"></i>
+                            </div>
+                            <span class="text-gray-400 text-[10px] block">จำนวนรายการบันทึก</span>
+                            <span id="pdash-total-logs" class="text-base font-bold text-purple-600">0 รายการ</span>
+                        </div>
+                    </div>
+
+                    <!-- CHART 1: PRODUCT RATIO DOUGHNUT CHART -->
+                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 space-y-3">
+                        <h4 class="font-bold text-xs text-gray-800 flex items-center">
+                            <i class="fa-solid fa-chart-pie text-ttbOrange mr-2"></i> กราฟสัดส่วนยอดขายแยกตามผลิตภัณฑ์ (บาท)
+                        </h4>
+                        <div class="relative w-full h-48 flex items-center justify-center">
+                            <canvas id="chart-personal-doughnut"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- CHART 2: MONTHLY TREND BAR CHART -->
+                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 space-y-3">
+                        <h4 class="font-bold text-xs text-gray-800 flex items-center">
+                            <i class="fa-solid fa-chart-column text-ttbBlue mr-2"></i> กราฟแท่งเปรียบเทียบยอดขายรายเดือน (ม.ค. - ธ.ค.)
+                        </h4>
+                        <div class="relative w-full h-52">
+                            <canvas id="chart-personal-monthly-bar"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 space-y-3">
+                        <h4 class="font-bold text-xs text-gray-800 flex items-center justify-between">
+                            <span><i class="fa-solid fa-clock-rotate-left text-gray-400 mr-2"></i> ประวัติรายการคีย์ของฉัน</span>
+                            <span class="text-[10px] text-gray-400 font-normal">ล่าสุด</span>
+                        </h4>
+                        <div id="pdash-history-list" class="space-y-2 text-xs">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 4: PROFILE -->
+                <div id="tab-profile" class="space-y-4 hidden">
+                    <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 text-center space-y-3">
+                        <div class="relative w-24 h-24 mx-auto">
+                            <img id="profile-avatar" src="" class="w-24 h-24 rounded-full border-4 border-ttbBlue object-cover shadow">
+                            <label for="profile-photo-input" class="absolute bottom-0 right-0 bg-ttbOrange hover:bg-orange-600 text-white w-7 h-7 rounded-full flex items-center justify-center cursor-pointer shadow border border-white">
+                                <i class="fa-solid fa-camera text-xs"></i>
+                            </label>
+                            <input type="file" id="profile-photo-input" accept="image/*" class="hidden" onchange="handleProfilePhotoUpload(event)">
+                        </div>
+                        <div>
+                            <h3 id="profile-name" class="font-bold text-base text-gray-800">คุณสมชาย</h3>
+                            <p id="profile-emp-id" class="text-xs text-gray-500">รหัสพนักงาน: 10001</p>
+                        </div>
+                        <div class="bg-slate-50 p-3 rounded-xl text-xs text-left space-y-1.5 border border-gray-200">
+                            <div class="flex justify-between"><span class="text-gray-500">ตำแหน่ง:</span> <span id="profile-pos" class="font-semibold text-gray-800">-</span></div>
+                            <div class="flex justify-between"><span class="text-gray-500">สาขา:</span> <span id="profile-branch" class="font-semibold text-gray-800">-</span></div>
+                            <div class="flex justify-between"><span class="text-gray-500">เขต / ภาค:</span> <span id="profile-zone-region" class="font-semibold text-gray-800">-</span></div>
+                        </div>
+                        <button onclick="handleLogout()" class="w-full py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-600 font-semibold text-xs rounded-xl border border-rose-200 transition-all">
+                            <i class="fa-solid fa-right-from-bracket mr-1"></i> ออกจากระบบ
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- BOTTOM NAVIGATION -->
+        <div id="emp-bottom-nav" class="hidden absolute bottom-0 inset-x-0 bg-white border-t border-gray-200 px-2 py-2 flex justify-around items-center z-40">
+            <button onclick="switchEmpTab('home')" id="nav-home" class="flex flex-col items-center text-ttbBlue font-bold text-[10px] w-1/4">
+                <i class="fa-solid fa-house text-lg mb-0.5"></i><span>หน้าแรก</span>
+            </button>
+            <button onclick="switchEmpTab('key-sales')" id="nav-key-sales" class="flex flex-col items-center text-gray-400 font-medium text-[10px] w-1/4">
+                <i class="fa-solid fa-pen-to-square text-lg mb-0.5"></i><span>คีย์ยอดขาย</span>
+            </button>
+            <button onclick="switchEmpTab('dashboard')" id="nav-dashboard" class="flex flex-col items-center text-gray-400 font-medium text-[10px] w-1/4">
+                <i class="fa-solid fa-chart-pie text-lg mb-0.5"></i><span>Dashboard</span>
+            </button>
+            <button onclick="switchEmpTab('profile')" id="nav-profile" class="flex flex-col items-center text-gray-400 font-medium text-[10px] w-1/4">
+                <i class="fa-solid fa-circle-user text-lg mb-0.5"></i><span>โปรไฟล์</span>
+            </button>
+        </div>
+
+    </div>
+
+    <!-- MODAL FOR TEMP PIN RESET -->
+    <div id="modal-temp-pin" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-5 space-y-3 shadow-2xl border border-gray-100">
+            <h3 class="font-bold text-sm text-ttbBlue flex items-center"><i class="fa-solid fa-key text-ttbOrange mr-2"></i> ตั้งรหัส PIN ใหม่ (One-Time PIN Verified)</h3>
+            <p class="text-xs text-gray-600">คุณเข้าสู่ระบบด้วย PIN ชั่วคราวสำเร็จ กรุณาตั้งรหัส PIN ใหม่ 6 หลักของคุณ</p>
+            <input type="password" id="modal-new-pin-1" maxlength="6" placeholder="PIN ใหม่ 6 หลัก" class="w-full px-3 py-2 border rounded-xl text-xs tracking-widest outline-none focus:border-ttbBlue">
+            <input type="password" id="modal-new-pin-2" maxlength="6" placeholder="ยืนยัน PIN ใหม่ 6 หลัก" class="w-full px-3 py-2 border rounded-xl text-xs tracking-widest outline-none focus:border-ttbBlue">
+            <button onclick="handleSaveNewPINFromTemp()" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow">
+                ยืนยันตั้งรหัส PIN ใหม่
+            </button>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast" class="fixed top-5 left-1/2 transform -translate-x-1/2 bg-slate-800 text-white px-5 py-3 rounded-2xl shadow-2xl z-[9999] text-xs flex items-center justify-between space-x-3 transition-all duration-300 opacity-0 pointer-events-none -translate-y-10 w-11/12 max-w-sm border border-slate-700">
+        <div class="flex items-center space-x-2">
+            <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400 text-lg"></i>
+            <span id="toast-message" class="font-medium">แจ้งเตือน</span>
+        </div>
+    </div>
+
+    <!-- 📍 จุดที่ 2: โค้ดเชื่อมต่อ SUPABASE สำหรับหน้าบ้าน -->
+    <script>
+        const SUPABASE_URL = 'https://hnbnponofrcnratnbmnh.supabase.co/rest/v1/';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhuYm5wb25vZnJjbnJhdG5ibW5oIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY4ODg1MDgsImV4cCI6MjEwMjQ2NDUwOH0.8b4ip6jdTxVNXpJQYuSfHHpPkKsxKoxRzOmPXLeYZZg';
+        const supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        let currentUser = null;
+        let toastTimeout;
+        let personalDoughnutChart = null;
+        let personalMonthlyBarChart = null;
+
+        window.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('sale-drawdown-date').value = new Date().toISOString().split('T')[0];
+        });
+
+        function updateCaseLabel(product) {
+            const lbl = document.getElementById('label-case-count');
+            if (product === 'CYC') lbl.innerText = "จำนวน (คัน) *";
+            if (product === 'CYH') lbl.innerText = "จำนวน (บ้าน) *";
+            if (product === 'C2G') lbl.innerText = "จำนวน (เคส) *";
+        }
+
+        function showAuthSubForm(type) {
+            document.getElementById('form-login').classList.add('hidden');
+            document.getElementById('form-register').classList.add('hidden');
+            document.getElementById('form-reset').classList.add('hidden');
+            document.getElementById(`form-${type}`).classList.remove('hidden');
+        }
+
+        // 🔐 LOGIN ผ่าน SUPABASE
+        async function handleLogin() {
+            const empId = document.getElementById('login-emp-id').value.trim();
+            const pin = document.getElementById('login-pin').value.trim();
+
+            if (!empId || !pin) {
+                showToast("กรุณากรอกรหัสพนักงานและ PIN 6 หลัก", "error"); return;
+            }
+
+            const { data: user, error } = await supabase
+                .from('users')
+                .select('*')
+                .eq('emp_id', empId)
+                .single();
+
+            if (error || !user) {
+                showToast("ไม่พบข้อมูลพนักงานนี้ในระบบ", "error"); return;
+            }
+
+            if (user.status === 'Pending') {
+                showToast("บัญชีของคุณอยู่ระหว่างรอ Admin อนุมัติ", "warning"); return;
+            }
+
+            if (user.temp_pin && user.temp_pin === pin) {
+                currentUser = user;
+                document.getElementById('modal-temp-pin').classList.remove('hidden');
+                showToast("เข้าสู่ระบบด้วย PIN ชั่วคราวสำเร็จ! กรุณาตั้ง PIN ใหม่", "info");
+                return;
+            }
+
+            if (user.pin !== pin) {
+                showToast("รหัส PIN ไม่ถูกต้อง", "error"); return;
+            }
+
+            currentUser = user;
+            setupSession();
+            showToast(`ยินดีต้อนรับคุณ ${user.first_name}`, "success");
+        }
+
+        async function handleSaveNewPINFromTemp() {
+            const pin1 = document.getElementById('modal-new-pin-1').value.trim();
+            const pin2 = document.getElementById('modal-new-pin-2').value.trim();
+
+            if (!pin1 || pin1.length !== 6 || pin1 !== pin2) {
+                showToast("กรุณากรอก PIN 6 หลักและยืนยันให้ตรงกัน", "error"); return;
+            }
+
+            const { error } = await supabase.from('users')
+                .update({ pin: pin1, temp_pin: null, status: 'Active' })
+                .eq('emp_id', currentUser.emp_id);
+
+            if (error) {
+                showToast("ไม่สามารถตั้งรหัส PIN ใหม่ได้", "error"); return;
+            }
+
+            document.getElementById('modal-temp-pin').classList.add('hidden');
+            setupSession();
+            showToast("ตั้งรหัส PIN ใหม่เรียบร้อยแล้ว!", "success");
+        }
+
+        // 📝 REGISTER ผ่าน SUPABASE
+        async function handleRegisterSubmit() {
+            const empId = document.getElementById('reg-emp-id').value.trim();
+            const fname = document.getElementById('reg-firstname').value.trim();
+            const lname = document.getElementById('reg-lastname').value.trim();
+            const pos = document.getElementById('reg-position').value;
+            const branch = document.getElementById('reg-branch').value.trim();
+            const zone = document.getElementById('reg-zone').value.trim();
+            const region = document.getElementById('reg-region').value.trim();
+            const pin = document.getElementById('reg-pin').value.trim();
+
+            if (!empId || !fname || !lname || !pin) {
+                showToast("กรุณากรอกข้อมูลสำคัญให้ครบถ้วน", "error"); return;
+            }
+
+            const { data: isMaster } = await supabase.from('master_employees').select('emp_id').eq('emp_id', empId).single();
+
+            if (!isMaster) {
+                showToast("ไม่มีสิทธิ์เข้าใช้ระบบ (รหัสพนักงานไม่อยู่ในฐานข้อมูลบริษัท)", "error"); return;
+            }
+
+            const { error } = await supabase.from('users').insert([{
+                emp_id: empId,
+                first_name: fname,
+                last_name: lname,
+                position: pos,
+                branch: branch,
+                zone: zone,
+                region: region,
+                pin: pin,
+                status: 'Pending'
+            }]);
+
+            if (error) {
+                showToast("เกิดข้อผิดพลาด หรือรหัสพนักงานนี้เคยลงทะเบียนแล้ว", "error");
+            } else {
+                showToast("ลงทะเบียนสำเร็จ! ข้อมูลถูกส่งไปรอ Admin อนุมัติแล้ว", "success");
+                showAuthSubForm('login');
+            }
+        }
+
+        async function handleRequestResetPIN() {
+            const empId = document.getElementById('reset-emp-id').value.trim();
+            
+            const { error } = await supabase.from('users').update({ status: 'ResetRequest' }).eq('emp_id', empId);
+            
+            if (error) {
+                showToast("ไม่พบรหัสพนักงานในระบบ", "error"); return;
+            }
+
+            showToast("ส่งคำขอ Reset PIN ไปยัง Admin เรียบร้อยแล้ว!", "success");
+            showAuthSubForm('login');
+        }
+
+        function setupSession() {
+            document.getElementById('auth-screen').classList.add('hidden');
+            document.getElementById('main-app-screen').classList.remove('hidden');
+            document.getElementById('emp-bottom-nav').classList.remove('hidden');
+            document.getElementById('user-header-badge').classList.remove('hidden');
+
+            document.getElementById('current-user-name').innerText = `คุณ${currentUser.first_name}`;
+            document.getElementById('home-user-fullname').innerText = `คุณ${currentUser.first_name} ${currentUser.last_name}`;
+            document.getElementById('home-user-empcode').innerText = `รหัส: ${currentUser.emp_id}`;
+            document.getElementById('home-user-pos').innerText = `${currentUser.position} / ${currentUser.branch || '-'}`;
+            document.getElementById('home-user-zone').innerText = currentUser.zone || '-';
+            document.getElementById('home-user-region').innerText = currentUser.region || '-';
+            
+            if(currentUser.img_url) {
+                document.getElementById('profile-avatar').src = currentUser.img_url;
+                document.getElementById('home-user-avatar').src = currentUser.img_url;
+            }
+
+            document.getElementById('profile-name').innerText = `คุณ${currentUser.first_name} ${currentUser.last_name}`;
+            document.getElementById('profile-emp-id').innerText = `รหัสพนักงาน: ${currentUser.emp_id}`;
+            document.getElementById('profile-pos').innerText = currentUser.position || '-';
+            document.getElementById('profile-branch').innerText = currentUser.branch || '-';
+            document.getElementById('profile-zone-region').innerText = `${currentUser.zone || '-'} / ${currentUser.region || '-'}`;
+
+            updatePersonalStats();
+            switchEmpTab('home');
+        }
+
+        function handleLogout() {
+            currentUser = null;
+            document.getElementById('auth-screen').classList.remove('hidden');
+            document.getElementById('main-app-screen').classList.add('hidden');
+            document.getElementById('emp-bottom-nav').classList.add('hidden');
+            document.getElementById('user-header-badge').classList.add('hidden');
+            showAuthSubForm('login');
+        }
+
+        function switchEmpTab(tabName) {
+            ['home', 'key-sales', 'dashboard', 'profile'].forEach(t => {
+                document.getElementById(`tab-${t}`).classList.add('hidden');
+                document.getElementById(`nav-${t}`).className = "flex flex-col items-center text-gray-400 font-medium text-[10px] w-1/4";
+            });
+
+            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+            document.getElementById(`nav-${tabName}`).className = "flex flex-col items-center text-ttbBlue font-bold text-[10px] w-1/4";
+            
+            if (tabName === 'dashboard') {
+                updatePersonalDashboard();
+            }
+        }
+
+        // 💾 บันทึกยอดขายเข้า SUPABASE
+        async function handleSaveSalesEntry() {
+            if (!currentUser) return;
+
+            const product = document.querySelector('input[name="sale-product"]:checked').value;
+            const casesCount = parseInt(document.getElementById('sale-cases-count').value) || 1;
+            const amount = parseFloat(document.getElementById('sale-amount').value);
+            const drawdownDate = document.getElementById('sale-drawdown-date').value;
+            const targetMonth = parseInt(document.getElementById('sale-target-month').value);
+            const agentCount = parseInt(document.getElementById('sale-agent-count').value) || 0;
+            const details = document.getElementById('sale-details').value.trim();
+
+            if (!amount || isNaN(amount) || amount <= 0 || !drawdownDate) {
+                showToast("กรุณากรอกยอดขายและวันที่ Drawdown ให้ถูกต้อง", "error"); return;
+            }
+
+            const { error } = await supabase.from('sales_logs').insert([{
+                emp_id: currentUser.emp_id,
+                product_type: product,
+                cases_count: casesCount,
+                amount: amount,
+                drawdown_date: drawdownDate,
+                target_month: targetMonth,
+                agent_count: agentCount,
+                details: details
+            }]);
+
+            if (error) {
+                showToast("เกิดข้อผิดพลาดในการบันทึกข้อมูล", "error");
+            } else {
+                showToast("บันทึกยอดขายรวบหนี้สำเร็จ!", "success");
+                document.getElementById('sale-amount').value = '';
+                document.getElementById('sale-cases-count').value = '1';
+                document.getElementById('sale-agent-count').value = '0';
+                document.getElementById('sale-details').value = '';
+                updatePersonalStats();
+                setTimeout(() => switchEmpTab('dashboard'), 800);
+            }
+        }
+
+        async function updatePersonalStats() {
+            if (!currentUser) return;
+            
+            const { data: myLogs } = await supabase.from('sales_logs').select('*').eq('emp_id', currentUser.emp_id);
+            if(!myLogs) return;
+
+            let cycSum = 0, cyhSum = 0, c2gSum = 0, agentSum = 0;
+            let cycCases = 0, cyhCases = 0, c2gCases = 0;
+
+            myLogs.forEach(l => {
+                if (l.product_type === 'CYC') { cycSum += l.amount; cycCases += (l.cases_count || 1); }
+                if (l.product_type === 'CYH') { cyhSum += l.amount; cyhCases += (l.cases_count || 1); }
+                if (l.product_type === 'C2G') { c2gSum += l.amount; c2gCases += (l.cases_count || 1); }
+                agentSum += l.agent_count;
+            });
+
+            document.getElementById('stat-cyc').innerText = `${cycSum.toLocaleString()} ฿`;
+            document.getElementById('stat-cyh').innerText = `${cyhSum.toLocaleString()} ฿`;
+            document.getElementById('stat-c2g').innerText = `${c2gSum.toLocaleString()} ฿`;
+            document.getElementById('stat-cyc-cases').innerText = `${cycCases} คัน`;
+            document.getElementById('stat-cyh-cases').innerText = `${cyhCases} บ้าน`;
+            document.getElementById('stat-c2g-cases').innerText = `${c2gCases} เคส`;
+            document.getElementById('stat-agent-count').innerText = `${agentSum} ครั้ง`;
+        }
+
+        async function updatePersonalDashboard() {
+            if (!currentUser) return;
+
+            const { data: myLogs } = await supabase.from('sales_logs').select('*').eq('emp_id', currentUser.emp_id);
+            if(!myLogs) return;
+
+            let totalAmount = 0, totalCases = 0, totalAgents = 0;
+            let cycSum = 0, cyhSum = 0, c2gSum = 0;
+            const monthlyAmount = Array(12).fill(0);
+
+            myLogs.forEach(l => {
+                totalAmount += l.amount;
+                totalCases += (l.cases_count || 1);
+                totalAgents += l.agent_count;
+
+                if (l.product_type === 'CYC') cycSum += l.amount;
+                if (l.product_type === 'CYH') cyhSum += l.amount;
+                if (l.product_type === 'C2G') c2gSum += l.amount;
+
+                const mIdx = parseInt(l.target_month) - 1;
+                if (mIdx >= 0 && mIdx < 12) {
+                    monthlyAmount[mIdx] += l.amount;
+                }
+            });
+
+            document.getElementById('pdash-total-amount').innerText = `${totalAmount.toLocaleString()} ฿`;
+            document.getElementById('pdash-total-cases').innerText = `${totalCases} เคส`;
+            document.getElementById('pdash-total-agents').innerText = `${totalAgents} ครั้ง`;
+            document.getElementById('pdash-total-logs').innerText = `${myLogs.length} รายการ`;
+
+            const ctxDoughnut = document.getElementById('chart-personal-doughnut').getContext('2d');
+            if (personalDoughnutChart) personalDoughnutChart.destroy();
+            personalDoughnutChart = new Chart(ctxDoughnut, {
+                type: 'doughnut',
+                data: {
+                    labels: ['CYC (รถแลกเงิน)', 'CYH (บ้านแลกเงิน)', 'C2G (Cash2Go)'],
+                    datasets: [{
+                        data: [cycSum, cyhSum, c2gSum],
+                        backgroundColor: ['#002D63', '#F68B1F', '#10B981'],
+                        borderWidth: 2, borderColor: '#ffffff'
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { font: { family: 'Prompt', size: 10 } } } } }
+            });
+
+            const ctxBar = document.getElementById('chart-personal-monthly-bar').getContext('2d');
+            if (personalMonthlyBarChart) personalMonthlyBarChart.destroy();
+            personalMonthlyBarChart = new Chart(ctxBar, {
+                type: 'bar',
+                data: {
+                    labels: ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'],
+                    datasets: [{ label: 'ยอดขายเงินบาท', data: monthlyAmount, backgroundColor: '#0056B3', borderRadius: 6 }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { font: { family: 'Prompt', size: 9 } } }, x: { ticks: { font: { family: 'Prompt', size: 9 } } } } }
+            });
+
+            const historyContainer = document.getElementById('pdash-history-list');
+            if (myLogs.length === 0) {
+                historyContainer.innerHTML = `<p class="text-gray-400 text-center py-3 text-xs">ยังไม่มีประวัติการบันทึกยอดขาย</p>`;
+            } else {
+                historyContainer.innerHTML = myLogs.slice().reverse().map(l => `
+                    <div class="p-3 bg-slate-50 rounded-xl border border-gray-200 flex justify-between items-start">
+                        <div>
+                            <span class="font-bold font-mono text-xs ${l.product_type==='CYC'?'text-blue-600':l.product_type==='CYH'?'text-ttbOrange':'text-emerald-600'}">${l.product_type}</span>
+                            <span class="text-[10px] text-gray-500 block">Drawdown: ${l.drawdown_date} (เดือน ${l.target_month})</span>
+                            ${l.details ? `<span class="text-[10px] text-gray-400 block italic">โน้ต: ${l.details}</span>` : ''}
+                        </div>
+                        <div class="text-right">
+                            <span class="font-bold text-gray-800 block text-xs">${l.amount.toLocaleString()} ฿</span>
+                            <span class="text-[10px] text-gray-500 font-medium">${l.cases_count || 1} เคส | Agent: ${l.agent_count} ครั้ง</span>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        async function handleProfilePhotoUpload(event) {
+            const file = event.target.files[0];
+            if (!file || !currentUser) return;
+            
+            const reader = new FileReader();
+            reader.onload = async function(e) {
+                const imageDataUrl = e.target.result;
+                const { error } = await supabase.from('users').update({ img_url: imageDataUrl }).eq('emp_id', currentUser.emp_id);
+                
+                if (!error) {
+                    currentUser.img_url = imageDataUrl;
+                    document.getElementById('profile-avatar').src = imageDataUrl;
+                    document.getElementById('home-user-avatar').src = imageDataUrl;
+                    showToast("อัปโหลดรูปโปรไฟล์เรียบร้อยแล้ว!", "success");
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const toastIcon = document.getElementById('toast-icon');
+            document.getElementById('toast-message').innerText = message;
+
+            if (type === 'success') toastIcon.className = "fa-solid fa-circle-check text-emerald-400 text-lg";
+            if (type === 'error') toastIcon.className = "fa-solid fa-circle-xmark text-rose-400 text-lg";
+            if (type === 'warning') toastIcon.className = "fa-solid fa-triangle-exclamation text-amber-400 text-lg";
+            if (type === 'info') toastIcon.className = "fa-solid fa-circle-info text-sky-400 text-lg";
+
+            toast.classList.remove('opacity-0', 'pointer-events-none', '-translate-y-10');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => { toast.classList.add('opacity-0', 'pointer-events-none', '-translate-y-10'); }, 3500);
+        }
+    </script>
+</body>
+</html>
